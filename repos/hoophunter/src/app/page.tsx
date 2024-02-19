@@ -12,10 +12,10 @@ export default function Home() {
         <p className="text-neutral-500 max-w-lg mx-auto my-2 text-sm text-center relative z-10">
           Welcome to HoopHunter, your ultimate platform for finding and
           organizing pick-up basketball games. Starting in the South Bay,
-          we aim to revolutionize the way you play basketball. Whether you're
-          looking for a quick game or trying to organize a tournament,
-          HoopHunter has got you covered. Join our waitlist and be the first to
-          experience the game changer.
+          we aim to revolutionize the way you play basketball. Whether
+          you<div>{"'"}</div>re looking for a quick game or trying to organize
+          a tournament, HoopHunter has got you covered. Join our waitlist and
+          be the first to experience the game changer.
         </p>
         <div className="flex justify-center">
           <div className="mx-auto relative inline-flex h-12 overflow-hidden rounded-xl p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50">
