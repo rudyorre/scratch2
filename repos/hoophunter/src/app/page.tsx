@@ -13,7 +13,7 @@ export default function Home() {
           Welcome to HoopHunter, your ultimate platform for finding and
           organizing pick-up basketball games. Starting in the South Bay,
           we aim to revolutionize the way you play basketball. Whether
-          you<div>{"'"}</div>re looking for a quick game or trying to organize
+          you&apos;re looking for a quick game or trying to organize
           a tournament, HoopHunter has got you covered. Join our waitlist and
           be the first to experience the game changer.
         </p>
