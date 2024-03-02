@@ -8,6 +8,7 @@ import { FileCard } from "@/components/file-card";
 import { Id } from "../../convex/_generated/dataModel";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
 
 type FileType = {
   _id: Id<"files">;
@@ -20,6 +21,7 @@ type FileType = {
 export default function Home() {
   const organization = useOrganization();
   const user = useUser();
+  const [showLoading, setShowLoading] = useState(false);
 
   let orgId: string | undefined = undefined;
   if (organization.isLoaded && user.isLoaded) {
@@ -31,9 +33,19 @@ export default function Home() {
     orgId ? { orgId } : "skip"
   );
 
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    if (!files) {
+      timeoutId = setTimeout(() => setShowLoading(true), 100);
+    } else {
+      setShowLoading(false);
+    }
+    return () => clearTimeout(timeoutId);
+  }, [files]);
+
   return (
     <main className="container mx-auto pt-12">
-      {FileList(files)}
+      {FileList(files, showLoading)}
     </main>
   );
 }
@@ -41,11 +53,12 @@ export default function Home() {
 /**
  * Renders a list of files.
  * 
- * @param files - An array of FileType objects representing the files to be rendered.
+ * @param files - An array of FileType objects representing the files to be displayed.
+ * @param showLoading - A boolean indicating whether to show a loading state.
  * @returns The JSX element representing the file list.
  */
-const FileList = (files: FileType[] | undefined) => {
-  if (!files) {
+const FileList = (files: FileType[] | undefined, showLoading: boolean) => {
+  if (!files && showLoading) {
     return (<>
       <div className="flex justify-between items-center mb-8">
         <Skeleton className="h-8 w-[200px]" />
@@ -61,6 +74,9 @@ const FileList = (files: FileType[] | undefined) => {
         ))}
       </div>
     </>);
+  }
+  if (!files) {
+    return null;
   }
   if (files.length === 0) {
     return <div className="flex flex-col gap-8 w-full items-center mt-24">
