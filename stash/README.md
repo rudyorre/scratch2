@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<h1 align="center">stashdrive</h1>
+
+<p align="center">
+    <img src="https://img.shields.io/badge/TypeScript-%23007ACC.svg?style=flat&logo=typescript&logoColor=white" />
+    <img src="https://img.shields.io/badge/Next-black?style=flat&logo=next.js&logoColor=white" />
+    <img src="https://img.shields.io/badge/Tailwind-%2338B2AC.svg?style=flat&logo=tailwind-css&logoColor=white" />
+    <img src="https://img.shields.io/badge/Convex-F35B04?style=flat&logoColor=white" />
+    <img src="https://img.shields.io/badge/Clerk-6C47FF?style=flat&logo=clerk&logoColor=white" />
+</p>
+
+<p align="center">
+    A cloud file storage app with personal and organization workspaces.
+</p>
+
+## Features
+- Upload, preview, download, and delete files (images, PDFs, CSVs)
+- Personal and organization-scoped workspaces powered by Clerk auth and webhooks
+- Real-time file sync and storage backed by Convex
+- Delayed skeleton loaders to avoid layout flash on fast loads
+
+<p align="center">
+    <img src="assets/screenshot.png" alt="stashdrive" width="100%" />
+</p>
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies and run both the Convex backend and Next.js dev server:
 
 ```bash
+npm install
+npx convex dev
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Required environment variables:
+- `.env.local`: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`
+- Convex dashboard: `CLERK_WEBHOOK_SECRET`
