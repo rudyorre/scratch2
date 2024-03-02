@@ -3,6 +3,22 @@ import { MutationCtx, QueryCtx, mutation, query } from './_generated/server';
 import { getUser } from './users';
 
 /**
+ * Generates an upload URL for a file.
+ * 
+ * @param ctx - The context object.
+ * @returns The generated upload URL.
+ * @throws {ConvexError} If the user is not signed in.
+ */
+export const generateUploadUrl = mutation(async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+        throw new ConvexError("You must be signed in to upload a file");
+    }
+
+    return await ctx.storage.generateUploadUrl();
+});
+
+/**
  * Checks if a user has access to an organization.
  * @param {QueryCtx | MutationCtx} ctx - The query or mutation context.
  * @param {string} tokenIdentifier - The token identifier of the user.
@@ -32,6 +48,7 @@ const hasAccessToOrg = async (
 export const createFile = mutation({
     args: {
         name: v.string(),
+        fileId: v.id("_storage"),
         orgId: v.string(),
     },
     async handler(ctx, args) {
@@ -49,6 +66,7 @@ export const createFile = mutation({
 
         await ctx.db.insert("files", {
             name: args.name,
+            fileId: args.fileId,
             orgId: args.orgId,
         });
     }
@@ -84,4 +102,33 @@ export const getFiles = query({
             .withIndex("by_orgId", q => q.eq("orgId", args.orgId))
             .collect();
     }
-})
+});
+
+/**
+ * Deletes a file.
+ * @param fileId - The ID of the file to delete.
+ * @throws {ConvexError} If the user is not signed in, the file does not exist, or the user does not have permission to delete the file.
+ */
+export const deleteFile = mutation({
+    args: { fileId: v.id("files") },
+    async handler(ctx, args) {
+        const identity = await ctx.auth.getUserIdentity();
+        if (!identity) {
+            throw new ConvexError("You must be signed in to delete a file");
+        }
+
+        const file = await ctx.db.get(args.fileId);
+        if (!file) {
+            throw new ConvexError("File does not exist");
+        }
+
+        const hasAccess = await hasAccessToOrg(ctx, identity.tokenIdentifier, file.orgId);
+        if (!hasAccess) {
+            throw new ConvexError(
+                "You do not have permission to delete this file"
+            );
+        }
+
+        await ctx.db.delete(args.fileId);
+    },
+});

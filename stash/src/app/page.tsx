@@ -1,39 +1,83 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { SignIn, SignInButton, SignOutButton, SignedIn, SignedOut, useOrganization, useUser } from "@clerk/nextjs";
-import { useMutation, useQuery } from "convex/react";
+import { useOrganization, useUser } from "@clerk/nextjs";
+import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import UploadButton from "@/components/upload-button";
+import { FileCard } from "@/components/file-card";
+import { Id } from "../../convex/_generated/dataModel";
+import Image from "next/image";
+import { Skeleton } from "@/components/ui/skeleton";
+
+type FileType = {
+  _id: Id<"files">;
+  _creationTime: number;
+  name: string;
+  fileId: Id<"_storage">;
+  orgId: string;
+};
 
 export default function Home() {
   const organization = useOrganization();
   const user = useUser();
+
   let orgId: string | undefined = undefined;
   if (organization.isLoaded && user.isLoaded) {
     orgId = organization.organization?.id ?? user.user?.id;
   }
-  const createFile = useMutation(api.files.createFile);
-  const files = useQuery(
+
+  const files: FileType[] | undefined = useQuery(
     api.files.getFiles,
     orgId ? { orgId } : "skip"
   );
 
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      {files?.map(file => {
-        return <div key={file._id}>
-          {file.name}
-        </div>;
-      })}
-
-      <Button onClick={() => {
-        if (!orgId) return;
-        createFile({
-          name: "hello world!",
-          orgId: orgId,
-        });
-      }}></Button>
+    <main className="container mx-auto pt-12">
+      {FileList(files)}
     </main>
   );
 }
+
+/**
+ * Renders a list of files.
+ * 
+ * @param files - An array of FileType objects representing the files to be rendered.
+ * @returns The JSX element representing the file list.
+ */
+const FileList = (files: FileType[] | undefined) => {
+  if (!files) {
+    return (<>
+      <div className="flex justify-between items-center mb-8">
+        <Skeleton className="h-8 w-[200px]" />
+        <Skeleton className="h-8 w-[100px]" />
+      </div>
+      <div className="grid grid-cols-4 gap-4">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <div key={i}>
+            <Skeleton className="h-[125px] w-[300px] rounded-xl" />
+            <Skeleton className="h-4 w-[300px] mt-1" />
+            <Skeleton className="h-4 w-[200px] mt-1" />
+          </div>
+        ))}
+      </div>
+    </>);
+  }
+  if (files.length === 0) {
+    return <div className="flex flex-col gap-8 w-full items-center mt-24">
+      <Image src="/empty.svg" alt="No files" width={300} height={300} />
+      <div className="text-2xl">You have no files, upload one now.</div>
+      <UploadButton />
+    </div>
+  }
+  return (<>
+    <div className="flex justify-between items-center mb-8">
+      <h1 className="text-4xl font-bold">Your files</h1>
+      <UploadButton />
+    </div>
+    <div className="grid grid-cols-4 gap-4">
+      {files.map(file => (
+        <FileCard key={file._id} file={file} />
+      ))}
+    </div>
+  </>);
+};
