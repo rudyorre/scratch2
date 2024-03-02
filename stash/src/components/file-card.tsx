@@ -6,7 +6,7 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { Doc } from "../../convex/_generated/dataModel";
+import { Doc, Id } from "../../convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -27,32 +27,58 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";  
-import { DeleteIcon, MoreVertical, TrashIcon } from "lucide-react";
+import { DeleteIcon, FileTextIcon, GanttChartIcon, ImageIcon, MoreVertical, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { toast } from "sonner";
+import Image from "next/image";
   
 
 interface FileCardProps {
     file: Doc<"files">,
 };
 
+const getFileUrl = (fileId: Id<"_storage">) => {
+    return `${process.env.NEXT_PUBLIC_CONVEX_URL}/api/storage/${fileId}`;
+}
+
 export const FileCard = ({ file }: FileCardProps) => {
+    const typeIcons = {
+        image: <ImageIcon />,
+        pdf: <FileTextIcon />,
+        csv: <GanttChartIcon />,
+    } as Record<Doc<"files">["type"], JSX.Element>;
+
     return (
         <Card>
             <CardHeader className="relative">
-                <CardTitle>{file.name}</CardTitle>
+                <CardTitle className="flex gap-2">
+                    <div className="flex justify-center">{typeIcons[file.type]}</div>
+                    {file.name}
+                </CardTitle>
                 <div className="absolute top-4 right-4">
                     <FileCardActions file={file} />
                 </div>
-                <CardDescription>Card Description</CardDescription>
             </CardHeader>
-            <CardContent>
-                <p>Card Content</p>
+            <CardContent className="h-[200px] flex justify-center items-center">
+                {
+                    file.type === "image" && (
+                        <Image
+                            alt={file.name}
+                            width="200"
+                            height="100"
+                            src={getFileUrl(file.fileId)}
+                        />
+                    )
+                }
+                {file.type === "csv" && <GanttChartIcon className="w-20 h-20" />}
+                {file.type === "pdf" && <FileTextIcon className="w-20 h-20" />}
             </CardContent>
-            <CardFooter>
-                <Button>Download</Button>
+            <CardFooter className="flex justify-center">
+                <Button onClick={() => {
+                    window.open(getFileUrl(file.fileId));
+                }}>Download</Button>
             </CardFooter>
         </Card>
     );

@@ -5,18 +5,10 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import UploadButton from "@/components/upload-button";
 import { FileCard } from "@/components/file-card";
-import { Id } from "../../convex/_generated/dataModel";
+import { Id, Doc } from "../../convex/_generated/dataModel";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
-
-type FileType = {
-  _id: Id<"files">;
-  _creationTime: number;
-  name: string;
-  fileId: Id<"_storage">;
-  orgId: string;
-};
 
 export default function Home() {
   const organization = useOrganization();
@@ -28,7 +20,7 @@ export default function Home() {
     orgId = organization.organization?.id ?? user.user?.id;
   }
 
-  const files: FileType[] | undefined = useQuery(
+  const files: Doc<"files">[] | undefined = useQuery(
     api.files.getFiles,
     orgId ? { orgId } : "skip"
   );
@@ -36,7 +28,7 @@ export default function Home() {
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
     if (!files) {
-      timeoutId = setTimeout(() => setShowLoading(true), 100);
+      timeoutId = setTimeout(() => setShowLoading(true), 200);
     } else {
       setShowLoading(false);
     }
@@ -50,21 +42,22 @@ export default function Home() {
   );
 }
 
+
 /**
  * Renders a list of files.
  * 
- * @param files - An array of FileType objects representing the files to be displayed.
+ * @param files - An array of file objects.
  * @param showLoading - A boolean indicating whether to show a loading state.
  * @returns The JSX element representing the file list.
  */
-const FileList = (files: FileType[] | undefined, showLoading: boolean) => {
+const FileList = (files: Doc<"files">[] | undefined, showLoading: boolean) => {
   if (!files && showLoading) {
     return (<>
       <div className="flex justify-between items-center mb-8">
         <Skeleton className="h-8 w-[200px]" />
         <Skeleton className="h-8 w-[100px]" />
       </div>
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         {Array.from({ length: 16 }).map((_, i) => (
           <div key={i}>
             <Skeleton className="h-[125px] w-[300px] rounded-xl" />
@@ -90,7 +83,7 @@ const FileList = (files: FileType[] | undefined, showLoading: boolean) => {
       <h1 className="text-4xl font-bold">Your files</h1>
       <UploadButton />
     </div>
-    <div className="grid grid-cols-4 gap-4">
+    <div className="grid grid-cols-3 gap-4">
       {files.map(file => (
         <FileCard key={file._id} file={file} />
       ))}
