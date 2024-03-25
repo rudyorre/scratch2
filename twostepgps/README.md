@@ -23,6 +23,10 @@
 - Change the device color on the map
 - Authentication (to save the above preferences)
 
+<p align="center">
+    <img src="assets/dashboard.png" alt="TwoStepGPS Dashboard" width="100%" />
+</p>
+
 ## Architecture
 
 ### Frontend
