@@ -6,79 +6,107 @@ import (
 	"testing"
 )
 
-func TestExtractLinks(t *testing.T) {
+func TestExtractLinksAndTitle(t *testing.T) {
 	tests := []struct {
-		name     string
-		htmlBody string
-		expected []string
+		name          string
+		htmlBody      string
+		expectedLinks []string
+		expectedTitle string
 	}{
 		{
-			name:     "Empty HTML",
-			htmlBody: "",
-			expected: nil,
+			name:          "Empty HTML",
+			htmlBody:      "",
+			expectedLinks: nil,
+			expectedTitle: "",
 		},
 		{
-			name:     "No Links",
-			htmlBody: "<html><body><p>Hello World</p></body></html>",
-			expected: nil,
+			name:          "No Links",
+			htmlBody:      "<html><body><p>Hello World</p></body></html>",
+			expectedLinks: nil,
+			expectedTitle: "",
 		},
 		{
-			name:     "Single Link",
-			htmlBody: `<html><body><a href="https://example.com">Example</a></body></html>`,
-			expected: []string{"https://example.com"},
+			name:          "Single Link",
+			htmlBody:      `<html><head><title>Example Page</title></head><body><a href="https://example.com">Example</a></body></html>`,
+			expectedLinks: []string{"https://example.com"},
+			expectedTitle: "Example Page",
 		},
 		{
 			name: "Multiple Links",
-			htmlBody: `<html><body>
+			htmlBody: `<html><head><title>Search Results</title></head><body>
                 <a href="https://example.com">Example</a>
                 <p>Some text</p>
                 <a href="https://google.com">Google</a>
             </body></html>`,
-			expected: []string{"https://example.com", "https://google.com"},
+			expectedLinks: []string{"https://example.com", "https://google.com"},
+			expectedTitle: "Search Results",
 		},
 		{
-			name:     "Link Without Href",
-			htmlBody: `<html><body><a>No href attribute</a></body></html>`,
-			expected: nil,
+			name:          "Link Without Href",
+			htmlBody:      `<html><head><title>No Href Page</title></head><body><a>No href attribute</a></body></html>`,
+			expectedLinks: nil,
+			expectedTitle: "No Href Page",
 		},
 		{
-			name:     "Empty Href",
-			htmlBody: `<html><body><a href="">Empty href</a></body></html>`,
-			expected: []string{""},
+			name:          "Empty Href",
+			htmlBody:      `<html><head><title>Empty Href</title></head><body><a href="">Empty href</a></body></html>`,
+			expectedLinks: []string{""},
+			expectedTitle: "Empty Href",
 		},
 		{
 			name: "Relative Links",
-			htmlBody: `<html><body>
+			htmlBody: `<html><head><title>Navigation</title></head><body>
                 <a href="/about">About</a>
                 <a href="products.html">Products</a>
             </body></html>`,
-			expected: []string{"/about", "products.html"},
+			expectedLinks: []string{"/about", "products.html"},
+			expectedTitle: "Navigation",
 		},
 		{
 			name: "Links with Attributes",
-			htmlBody: `<html><body>
+			htmlBody: `<html><head><title>External Links</title></head><body>
                 <a href="https://example.com" class="link" target="_blank">Example</a>
                 <a id="home" href="https://home.com">Home</a>
             </body></html>`,
-			expected: []string{"https://example.com", "https://home.com"},
+			expectedLinks: []string{"https://example.com", "https://home.com"},
+			expectedTitle: "External Links",
 		},
 		{
 			name: "Malformed HTML",
-			htmlBody: `<html><body>
+			htmlBody: `<html><head><title>Broken Page</title><body>
                 <a href="https://example.com">Example</a>
                 <a href="https://broken.com">Broken link
                 <div>Some content</div>
             </body></html>`,
-			expected: []string{"https://example.com", "https://broken.com"},
+			expectedLinks: []string{"https://example.com", "https://broken.com"},
+			expectedTitle: "Broken Page",
+		},
+		{
+			name:          "Title with Special Characters",
+			htmlBody:      `<html><head><title>Title with &amp; special &quot;characters&quot;</title></head><body></body></html>`,
+			expectedLinks: nil,
+			expectedTitle: "Title with & special \"characters\"",
+		},
+		{
+			name:          "Empty Title Tag",
+			htmlBody:      `<html><head><title></title></head><body></body></html>`,
+			expectedLinks: nil,
+			expectedTitle: "",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result, _ := extractLinksAndTitle(tt.htmlBody)
+			links, title := extractLinksAndTitle(tt.htmlBody)
 
-			if !reflect.DeepEqual(result, tt.expected) {
-				t.Errorf("extractLinks() = %v, want %v", result, tt.expected)
+			// Check links
+			if !reflect.DeepEqual(links, tt.expectedLinks) {
+				t.Errorf("extractLinksAndTitle() links = %v, want %v", links, tt.expectedLinks)
+			}
+
+			// Check title
+			if title != tt.expectedTitle {
+				t.Errorf("extractLinksAndTitle() title = %q, want %q", title, tt.expectedTitle)
 			}
 		})
 	}
