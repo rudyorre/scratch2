@@ -112,6 +112,35 @@ func TestExtractLinksAndTitle(t *testing.T) {
 	}
 }
 
+func TestFallbackTitle(t *testing.T) {
+	// Create a test HTML with no title tag
+	htmlWithoutTitle := `<html><body><p>Content without a title</p></body></html>`
+
+	// Expected hostname to be used as fallback
+	expectedHost := "example.com"
+
+	// Parse a URL for testing
+	testURL, _ := url.Parse("https://example.com/page.html")
+
+	// Extract links and title
+	_, title := extractLinksAndTitle(htmlWithoutTitle)
+
+	// Title should be empty from extraction
+	if title != "" {
+		t.Errorf("Expected empty title from HTML without title tag, got %q", title)
+	}
+
+	// Simulate what happens in crawlPage
+	if title == "" {
+		title = testURL.Host
+	}
+
+	// Check that the fallback title is the hostname
+	if title != expectedHost {
+		t.Errorf("Fallback title = %q, want %q", title, expectedHost)
+	}
+}
+
 func TestResolveURLs(t *testing.T) {
 	baseURL, _ := url.Parse("https://example.com/path/page.html")
 

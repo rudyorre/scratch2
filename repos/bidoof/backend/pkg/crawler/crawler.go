@@ -98,6 +98,10 @@ func (c *Crawler) crawlPage(rawURL string, depth int, resultChan chan<- Page) {
 	}
 
 	links, title := extractLinksAndTitle(string(body))
+	if title == "" {
+		title = parsedURL.Host // Use hostname as fallback title
+	}
+
 	resolvedURLs := resolveURLs(parsedURL, links)
 
 	resultChan <- Page{
