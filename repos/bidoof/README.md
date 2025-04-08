@@ -1,5 +1,7 @@
 # Bidoof
 
+[![Go Tests](https://github.com/rudyorre/bidoof/actions/workflows/go-test.yml/badge.svg)](https://github.com/rudyorre/bidoof/actions/workflows/go-test.yml)
+
 Bidoof is a simple search engine using web crawling, indexing, and the PageRank algorithm.
 
 ## Components
