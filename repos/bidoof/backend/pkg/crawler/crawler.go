@@ -97,13 +97,13 @@ func (c *Crawler) crawlPage(rawURL string, depth int, resultChan chan<- Page) {
 		return
 	}
 
-	links := extractLinks(string(body))
+	links, title := extractLinksAndTitle(string(body))
 	resolvedURLs := resolveURLs(parsedURL, links)
 
 	resultChan <- Page{
 		URL:     parsedURL.String(),
 		Body:    string(body),
-		Title:   "test",
+		Title:   title,
 		Links:   resolvedURLs,
 		Depth:   depth,
 		Fetched: time.Now(),
@@ -127,8 +127,8 @@ func (c *Crawler) crawlPage(rawURL string, depth int, resultChan chan<- Page) {
 	}
 }
 
-// extractLinks parses an HTML document and extracts all hyperlinks found in
-// anchor (<a>) tags.
+// extractLinksAndTitle parses an HTML document and extracts all hyperlinks
+// found in anchor (<a>) tags and the page title.
 //
 // The function extracts various types of URLs including:
 // - Absolute URLs (e.g., "https://example.com/page")
@@ -145,8 +145,10 @@ func (c *Crawler) crawlPage(rawURL string, depth int, resultChan chan<- Page) {
 // Returns:
 //   - A slice of strings containing all href values found in the document.
 //     Returns an empty slice if no links are found or if the input is empty.
-func extractLinks(body string) []string {
+//   - HTML page title
+func extractLinksAndTitle(body string) ([]string, string) {
 	var links []string
+	var title string
 	tokenizer := html.NewTokenizer(strings.NewReader(body))
 
 	for {
@@ -171,10 +173,17 @@ func extractLinks(body string) []string {
 					}
 				}
 			}
+
+			if token.Data == "title" {
+				// Next token should be the title text
+				if tokenizer.Next() == html.TextToken {
+					title = tokenizer.Token().Data
+				}
+			}
 		}
 	}
 
-	return links
+	return links, title
 }
 
 // resolveURLs converts a list of raw URLs (absolute, relative, or protocol-relative)

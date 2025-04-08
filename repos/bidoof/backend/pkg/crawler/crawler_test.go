@@ -75,7 +75,7 @@ func TestExtractLinks(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := extractLinks(tt.htmlBody)
+			result, _ := extractLinksAndTitle(tt.htmlBody)
 
 			if !reflect.DeepEqual(result, tt.expected) {
 				t.Errorf("extractLinks() = %v, want %v", result, tt.expected)

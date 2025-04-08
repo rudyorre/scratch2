@@ -52,7 +52,7 @@ func main() {
 	// Collect results
 	var results []crawler.Page
 	for page := range resultChan {
-		// fmt.Printf("Crawled: %s (depth: %d, links: %d)\n", page.URL, page.Depth, len(page.Links))
+		fmt.Printf("Crawled: %s (depth: %d, links: %d)\n", page.URL, page.Depth, len(page.Links))
 		results = append(results, page)
 	}
 
