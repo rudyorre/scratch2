@@ -1,5 +1,9 @@
 # Scratch
-This repository is a dumping ground for my personal coding experiments and snippets.
+This repository is a dumping ground for my personal coding experiments, snippets, and archived projects.
+
+## Layout
+- [`repos/`](repos/) — standalone repositories rolled up here with their commit history preserved
+- [`snippets/`](snippets/) — small experiments and one-off code snippets
 
 Beware!
 
