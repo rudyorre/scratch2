@@ -1,0 +1,36 @@
+# {{CLASS_NAME}} — GTA V Legacy Mod (ScriptHookVDotNet v3)
+
+## Dev Loop
+
+Run from the `gtamod` workspace root:
+
+```powershell
+gtamod dev {{MOD_SLUG}}
+```
+
+This runs `dotnet watch build` (auto-deploying `{{CLASS_NAME}}.dll` straight into GTA V's `scripts/` folder on every save) while live-tailing `ScriptHookVDotNet.log`.
+
+In GTA V (borderless windowed recommended), press **`Insert`** (configured via `ReloadKeyBinding=Insert` in `ScriptHookVDotNet.ini`) or open the `F4` console and run `ReloadScripts()` to reload your mod in ~1 second without restarting the game.
+
+## ScriptHookVDotNet v3 Cheat Sheet (Avoid v2 APIs!)
+
+Many online snippets and models mix up **SHVDN v2** and **SHVDN v3** APIs. This project targets **SHVDN v3** (`ScriptHookVDotNet3`, `.NET Framework 4.8`, `x64`):
+
+| Task | Correct SHVDN v3 API | Wrong (v2) |
+| --- | --- | --- |
+| Toast notification | `GTA.UI.Notification.Show("msg", false)` | `UI.Notify("msg")` |
+| Subtitle | `GTA.UI.Screen.ShowSubtitle("msg", 3000)` | `UI.ShowSubtitle(...)` |
+| Help prompt | `GTA.UI.Screen.ShowHelpTextThisFrame("msg")` | `UI.ShowHelpMessage(...)` |
+| Player ped | `Game.Player.Character` | (same) |
+| Spawn vehicle | `World.CreateVehicle(new Model(VehicleHash.Adder), pos)` | `World.CreateVehicle(VehicleHash.Adder, pos)` |
+| Native call | `Function.Call(Hash.SET_SUPER_JUMP_THIS_FRAME, Game.Player)` | `Function.Call(Hash._...)` |
+| Native return | `Function.Call<bool>(Hash.IS_PED_RAGDOLL, ped)` | (same) |
+| Wait inside Tick | `Script.Wait(100)` | `Wait(100)` (still works on `Script`) |
+
+## Rules for Clean Hot-Reloading
+
+1. **Always implement `Aborted`** (`Aborted += OnAborted;`) to delete spawned entities, blips, particle FX, and reset player flags (invincibility, gravity, weapons) so pressing `Insert` never leaks objects into the world.
+2. **Never crash `OnTick` silently**: catch unexpected exceptions and log or show a ticker, or check `ScriptHookVDotNet.log` in the `gtamod dev` terminal.
+3. **Request models safely**: `World.CreateVehicle` / `World.CreatePed` return `null` if the model hash is invalid or fails to load — always null-check before using the returned entity.
+4. **Keep `OnTick` lean**: `OnTick` runs every frame (~60+ Hz). Throttle expensive world scans (`World.GetNearbyPeds`, `World.GetNearbyVehicles`) with `Game.GameTime`.
+5. **Reference native hashes**: Use `GTA.Native.Hash` enum members from `ScriptHookVDotNet3` (or `Function.Call((Hash)0x..., ...)` for hashes missing from the enum).
