@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using GTA;
+using GTA.Math;
+using GTA.UI;
+
+namespace {{CLASS_NAME}}
+{
+    public class {{CLASS_NAME}}Script : Script
+    {
+        private bool _enabled;
+        private readonly List<Entity> _spawned = new List<Entity>();
+
+        public {{CLASS_NAME}}Script()
+        {
+            Tick += OnTick;
+            KeyDown += OnKeyDown;
+            Aborted += OnAborted;
+
+            Notification.Show("~g~{{CLASS_NAME}} loaded.~s~ Press ~y~F9~s~ to toggle.", false);
+        }
+
+        private void OnTick(object sender, EventArgs e)
+        {
+            if (!_enabled)
+            {
+                return;
+            }
+
+            Ped player = Game.Player.Character;
+            if (player == null || !player.Exists() || player.IsDead)
+            {
+                return;
+            }
+
+            // Per-frame logic goes here. Avoid heavy allocations inside OnTick.
+        }
+
+        private void OnKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F9)
+            {
+                _enabled = !_enabled;
+                string state = _enabled ? "~g~ON" : "~r~OFF";
+                Notification.Show($"{{CLASS_NAME}}: {state}", false);
+            }
+        }
+
+        // Always clean up entities/blips/effects on reload so hot-reloading does not leak state.
+        private void OnAborted(object sender, EventArgs e)
+        {
+            foreach (Entity entity in _spawned)
+            {
+                if (entity != null && entity.Exists())
+                {
+                    entity.Delete();
+                }
+            }
+            _spawned.Clear();
+        }
+    }
+}
