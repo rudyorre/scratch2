@@ -1,0 +1,7 @@
+/vfl-americas
+*.db
+*.db-shm
+*.db-wal
+web/node_modules/
+internal/ui/dist/*
+!internal/ui/dist/.gitkeep
