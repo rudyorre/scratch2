@@ -1,0 +1,5341 @@
+{
+  "eventName": "VCT 2026: Americas Stage 2",
+  "region": "Americas",
+  "settings": {
+    "maxPlayersInTeam": 6,
+    "maxBudget": 50,
+    "duelistCount": 1,
+    "initiatorCount": 1,
+    "controllerCount": 1,
+    "sentinelCount": 1,
+    "wildcardCount": 2,
+    "maxPlayersPerVctTeam": 2,
+    "iglPlayers": 1,
+    "transfersPerGameweek": 3,
+    "maxGamesCountedPerGameweek": 2,
+    "minLeagueManagers": 6
+  },
+  "gameweeks": [
+    {
+      "gameweek": 1,
+      "startTime": 1784127400,
+      "endTime": 1784484200
+    },
+    {
+      "gameweek": 2,
+      "startTime": 1784732200,
+      "endTime": 1785110600
+    },
+    {
+      "gameweek": 3,
+      "startTime": 1785337000,
+      "endTime": 1785715400
+    },
+    {
+      "gameweek": 4,
+      "startTime": 1786050000,
+      "endTime": 1786320200
+    }
+  ],
+  "teams": [
+    {
+      "id": "120",
+      "name": "100 Thieves",
+      "shortName": "100T"
+    },
+    {
+      "id": "188",
+      "name": "Cloud9",
+      "shortName": "C9"
+    },
+    {
+      "id": "427",
+      "name": "ENVY",
+      "shortName": "NV"
+    },
+    {
+      "id": "5248",
+      "name": "Evil Geniuses",
+      "shortName": "EG"
+    },
+    {
+      "id": "2406",
+      "name": "FURIA",
+      "shortName": "FUR"
+    },
+    {
+      "id": "11058",
+      "name": "G2 Esports",
+      "shortName": "G2"
+    },
+    {
+      "id": "2355",
+      "name": "KR\u00dc Esports",
+      "shortName": "KR\u00dc"
+    },
+    {
+      "id": "2359",
+      "name": "LEVIAT\u00c1N",
+      "shortName": "LEV"
+    },
+    {
+      "id": "6961",
+      "name": "LOUD",
+      "shortName": "LOUD"
+    },
+    {
+      "id": "7386",
+      "name": "MIBR",
+      "shortName": "MIBR"
+    },
+    {
+      "id": "1034",
+      "name": "NRG",
+      "shortName": "NRG"
+    },
+    {
+      "id": "2",
+      "name": "Sentinels",
+      "shortName": "SEN"
+    }
+  ],
+  "players": [
+    {
+      "id": "29243",
+      "name": "Neon",
+      "teamId": "2359",
+      "role": "sentinel",
+      "price": 14.5
+    },
+    {
+      "id": "21659",
+      "name": "Sato",
+      "teamId": "2359",
+      "role": "duelist",
+      "price": 14.5
+    },
+    {
+      "id": "8480",
+      "name": "aspas",
+      "teamId": "7386",
+      "role": "duelist",
+      "price": 14
+    },
+    {
+      "id": "11494",
+      "name": "Keiko",
+      "teamId": "1034",
+      "role": "controller",
+      "price": 13
+    },
+    {
+      "id": "5132",
+      "name": "mada",
+      "teamId": "1034",
+      "role": "duelist",
+      "price": 13
+    },
+    {
+      "id": "4004",
+      "name": "zekken",
+      "teamId": "7386",
+      "role": "duelist",
+      "price": 13
+    },
+    {
+      "id": "18796",
+      "name": "OXY",
+      "teamId": "188",
+      "role": "duelist",
+      "price": 12.5
+    },
+    {
+      "id": "3885",
+      "name": "valyn",
+      "teamId": "11058",
+      "role": "controller",
+      "price": 12.5
+    },
+    {
+      "id": "4147",
+      "name": "Cryocells",
+      "teamId": "120",
+      "role": "sentinel",
+      "price": 12
+    },
+    {
+      "id": "3993",
+      "name": "jawgemo",
+      "teamId": "11058",
+      "role": "duelist",
+      "price": 12
+    },
+    {
+      "id": "7873",
+      "name": "leaf",
+      "teamId": "11058",
+      "role": "controller",
+      "price": 12
+    },
+    {
+      "id": "21661",
+      "name": "spike",
+      "teamId": "2359",
+      "role": "duelist",
+      "price": 12
+    },
+    {
+      "id": "3722",
+      "name": "koalanoob",
+      "teamId": "2406",
+      "role": "duelist",
+      "price": 11.5
+    },
+    {
+      "id": "8419",
+      "name": "Reduxx",
+      "teamId": "2",
+      "role": "duelist",
+      "price": 11.5
+    },
+    {
+      "id": "29893",
+      "name": "Timotino",
+      "teamId": "120",
+      "role": "duelist",
+      "price": 11.5
+    },
+    {
+      "id": "2170",
+      "name": "BABYBAY",
+      "teamId": "11058",
+      "role": "sentinel",
+      "price": 11
+    },
+    {
+      "id": "2462",
+      "name": "keznit",
+      "teamId": "427",
+      "role": "duelist",
+      "price": 11
+    },
+    {
+      "id": "2172",
+      "name": "brawk",
+      "teamId": "1034",
+      "role": "initiator",
+      "price": 10.5
+    },
+    {
+      "id": "41135",
+      "name": "Dantedeu5",
+      "teamId": "2355",
+      "role": "duelist",
+      "price": 10.5
+    },
+    {
+      "id": "34057",
+      "name": "Jerrwin",
+      "teamId": "2",
+      "role": "duelist",
+      "price": 10.5
+    },
+    {
+      "id": "15500",
+      "name": "trent",
+      "teamId": "11058",
+      "role": "initiator",
+      "price": 10.5
+    },
+    {
+      "id": "8873",
+      "name": "dgzin",
+      "teamId": "5248",
+      "role": "duelist",
+      "price": 10
+    },
+    {
+      "id": "8447",
+      "name": "Less",
+      "teamId": "2355",
+      "role": "sentinel",
+      "price": 10
+    },
+    {
+      "id": "28716",
+      "name": "lukxo",
+      "teamId": "6961",
+      "role": "sentinel",
+      "price": 10
+    },
+    {
+      "id": "21251",
+      "name": "blowz",
+      "teamId": "2359",
+      "role": "initiator",
+      "price": 9.5
+    },
+    {
+      "id": "26171",
+      "name": "Demon1",
+      "teamId": "427",
+      "role": "sentinel",
+      "price": 9.5
+    },
+    {
+      "id": "8549",
+      "name": "kiNgg",
+      "teamId": "2359",
+      "role": "controller",
+      "price": 9.5
+    },
+    {
+      "id": "5395",
+      "name": "cortezia",
+      "teamId": "2",
+      "role": "sentinel",
+      "price": 9
+    },
+    {
+      "id": "11118",
+      "name": "skuba",
+      "teamId": "1034",
+      "role": "sentinel",
+      "price": 9
+    },
+    {
+      "id": "3880",
+      "name": "bang",
+      "teamId": "120",
+      "role": "controller",
+      "price": 8.5
+    },
+    {
+      "id": "619",
+      "name": "C0M",
+      "teamId": "2406",
+      "role": "initiator",
+      "price": 8.5
+    },
+    {
+      "id": "10557",
+      "name": "Darker",
+      "teamId": "6961",
+      "role": "duelist",
+      "price": 8.5
+    },
+    {
+      "id": "8673",
+      "name": "heat",
+      "teamId": "2355",
+      "role": "duelist",
+      "price": 8.5
+    },
+    {
+      "id": "7603",
+      "name": "Mazino",
+      "teamId": "7386",
+      "role": "controller",
+      "price": 8.5
+    },
+    {
+      "id": "41224",
+      "name": "tkzin",
+      "teamId": "6961",
+      "role": "duelist",
+      "price": 8.5
+    },
+    {
+      "id": "21668",
+      "name": "Verno",
+      "teamId": "7386",
+      "role": "initiator",
+      "price": 8.5
+    },
+    {
+      "id": "601",
+      "name": "Asuna",
+      "teamId": "120",
+      "role": "initiator",
+      "price": 8
+    },
+    {
+      "id": "11225",
+      "name": "Ethan",
+      "teamId": "1034",
+      "role": "initiator",
+      "price": 8
+    },
+    {
+      "id": "10053",
+      "name": "FireBallOps",
+      "teamId": "188",
+      "role": "sentinel",
+      "price": 8
+    },
+    {
+      "id": "1265",
+      "name": "johnqt",
+      "teamId": "2",
+      "role": "controller",
+      "price": 8
+    },
+    {
+      "id": "1818",
+      "name": "tex",
+      "teamId": "7386",
+      "role": "sentinel",
+      "price": 8
+    },
+    {
+      "id": "17433",
+      "name": "v1c",
+      "teamId": "188",
+      "role": "controller",
+      "price": 8
+    },
+    {
+      "id": "14048",
+      "name": "zerona",
+      "teamId": "5248",
+      "role": "duelist",
+      "price": 8
+    },
+    {
+      "id": "5957",
+      "name": "artzin",
+      "teamId": "2406",
+      "role": "controller",
+      "price": 7.5
+    },
+    {
+      "id": "37354",
+      "name": "basic",
+      "teamId": "2406",
+      "role": "initiator",
+      "price": 7.5
+    },
+    {
+      "id": "4581",
+      "name": "JonahP",
+      "teamId": "2",
+      "role": "initiator",
+      "price": 7.5
+    },
+    {
+      "id": "939",
+      "name": "mwzera",
+      "teamId": "2355",
+      "role": "initiator",
+      "price": 7.5
+    },
+    {
+      "id": "727",
+      "name": "saadhak",
+      "teamId": "2355",
+      "role": "controller",
+      "price": 7.5
+    },
+    {
+      "id": "24007",
+      "name": "Shyy",
+      "teamId": "2406",
+      "role": "sentinel",
+      "price": 7.5
+    },
+    {
+      "id": "29242",
+      "name": "erde",
+      "teamId": "6961",
+      "role": "controller",
+      "price": 7
+    },
+    {
+      "id": "1129",
+      "name": "Rossy",
+      "teamId": "427",
+      "role": "initiator",
+      "price": 7
+    },
+    {
+      "id": "20140",
+      "name": "vora",
+      "teamId": "120",
+      "role": "initiator",
+      "price": 7
+    },
+    {
+      "id": "8286",
+      "name": "GLYPH",
+      "teamId": "427",
+      "role": "controller",
+      "price": 6.5
+    },
+    {
+      "id": "44842",
+      "name": "Jackk",
+      "teamId": "188",
+      "role": "initiator",
+      "price": 6.5
+    },
+    {
+      "id": "41798",
+      "name": "Nightz",
+      "teamId": "427",
+      "role": "controller",
+      "price": 6.5
+    },
+    {
+      "id": "826",
+      "name": "supamen",
+      "teamId": "5248",
+      "role": "controller",
+      "price": 6
+    },
+    {
+      "id": "729",
+      "name": "Zellsis",
+      "teamId": "188",
+      "role": "initiator",
+      "price": 6
+    },
+    {
+      "id": "10885",
+      "name": "DaviH",
+      "teamId": "6961",
+      "role": "initiator",
+      "price": 5.5
+    },
+    {
+      "id": "2164",
+      "name": "Paincakes",
+      "teamId": "5248",
+      "role": "initiator",
+      "price": 5.5
+    },
+    {
+      "id": "34400",
+      "name": "bao",
+      "teamId": "5248",
+      "role": "sentinel",
+      "price": 5
+    }
+  ],
+  "matches": [
+    {
+      "id": "113808",
+      "vlrUrl": "https://www.vlr.gg/706349/leviat-n-vs-furia-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784235600,
+      "team1Id": "2359",
+      "team2Id": "2406",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 13,
+          "team2Score": 8
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 1,
+          "team2Score": 13
+        },
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 8
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "29243",
+          "playerName": "Neon",
+          "teamId": "2359",
+          "mapKills": [
+            19,
+            10,
+            20
+          ],
+          "rating": 1.35,
+          "acs": 229,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21251",
+          "playerName": "blowz",
+          "teamId": "2359",
+          "mapKills": [
+            15,
+            5,
+            10
+          ],
+          "rating": 0.89,
+          "acs": 155,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21659",
+          "playerName": "Sato",
+          "teamId": "2359",
+          "mapKills": [
+            16,
+            12,
+            22
+          ],
+          "rating": 1.13,
+          "acs": 266,
+          "k4": 3,
+          "k5": 0
+        },
+        {
+          "playerId": "21661",
+          "playerName": "spike",
+          "teamId": "2359",
+          "mapKills": [
+            19,
+            6,
+            11
+          ],
+          "rating": 0.71,
+          "acs": 191,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8549",
+          "playerName": "kiNgg",
+          "teamId": "2359",
+          "mapKills": [
+            10,
+            6,
+            17
+          ],
+          "rating": 0.96,
+          "acs": 167,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "796",
+          "playerName": "eeiu",
+          "teamId": "2406",
+          "mapKills": [
+            21,
+            15,
+            9
+          ],
+          "rating": 1.17,
+          "acs": 222,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "37354",
+          "playerName": "basic",
+          "teamId": "2406",
+          "mapKills": [
+            16,
+            20,
+            10
+          ],
+          "rating": 1.3,
+          "acs": 222,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "3722",
+          "playerName": "koalanoob",
+          "teamId": "2406",
+          "mapKills": [
+            11,
+            11,
+            15
+          ],
+          "rating": 0.88,
+          "acs": 205,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "24007",
+          "playerName": "Shyy",
+          "teamId": "2406",
+          "mapKills": [
+            9,
+            14,
+            18
+          ],
+          "rating": 1.04,
+          "acs": 206,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5957",
+          "playerName": "artzin",
+          "teamId": "2406",
+          "mapKills": [
+            10,
+            7,
+            12
+          ],
+          "rating": 0.57,
+          "acs": 162,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113809",
+      "vlrUrl": "https://www.vlr.gg/706350/sentinels-vs-cloud9-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784246400,
+      "team1Id": "188",
+      "team2Id": "2",
+      "isComplete": true,
+      "team1Score": 1,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Summit",
+          "team1Score": 4,
+          "team2Score": 13
+        },
+        {
+          "name": "Haven",
+          "team1Score": 13,
+          "team2Score": 11
+        },
+        {
+          "name": "Lotus",
+          "team1Score": 14,
+          "team2Score": 16
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "18796",
+          "playerName": "OXY",
+          "teamId": "188",
+          "mapKills": [
+            12,
+            17,
+            28
+          ],
+          "rating": 1.01,
+          "acs": 228,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "44842",
+          "playerName": "Jackk",
+          "teamId": "188",
+          "mapKills": [
+            9,
+            4,
+            22
+          ],
+          "rating": 0.87,
+          "acs": 143,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10053",
+          "playerName": "FireBallOps",
+          "teamId": "188",
+          "mapKills": [
+            10,
+            21,
+            13
+          ],
+          "rating": 0.86,
+          "acs": 171,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "17433",
+          "playerName": "v1c",
+          "teamId": "188",
+          "mapKills": [
+            9,
+            20,
+            26
+          ],
+          "rating": 1.1,
+          "acs": 220,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "729",
+          "playerName": "Zellsis",
+          "teamId": "188",
+          "mapKills": [
+            6,
+            17,
+            17
+          ],
+          "rating": 0.73,
+          "acs": 148,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5395",
+          "playerName": "cortezia",
+          "teamId": "2",
+          "mapKills": [
+            25,
+            13,
+            23
+          ],
+          "rating": 1.19,
+          "acs": 239,
+          "k4": 3,
+          "k5": 0
+        },
+        {
+          "playerId": "4581",
+          "playerName": "JonahP",
+          "teamId": "2",
+          "mapKills": [
+            14,
+            7,
+            21
+          ],
+          "rating": 0.97,
+          "acs": 164,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "34057",
+          "playerName": "Jerrwin",
+          "teamId": "2",
+          "mapKills": [
+            13,
+            13,
+            21
+          ],
+          "rating": 0.94,
+          "acs": 181,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "8419",
+          "playerName": "Reduxx",
+          "teamId": "2",
+          "mapKills": [
+            12,
+            15,
+            31
+          ],
+          "rating": 1.2,
+          "acs": 222,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "263",
+          "playerName": "Marved",
+          "teamId": "2",
+          "mapKills": [
+            7,
+            17,
+            17
+          ],
+          "rating": 1.0,
+          "acs": 174,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113810",
+      "vlrUrl": "https://www.vlr.gg/706351/envy-vs-evil-geniuses-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784322000,
+      "team1Id": "427",
+      "team2Id": "5248",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Ascent",
+          "team1Score": 4,
+          "team2Score": 13
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 9,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "8286",
+          "playerName": "GLYPH",
+          "teamId": "427",
+          "mapKills": [
+            19,
+            14
+          ],
+          "rating": 1.08,
+          "acs": 222,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "41798",
+          "playerName": "nightz",
+          "teamId": "427",
+          "mapKills": [
+            13,
+            17
+          ],
+          "rating": 0.89,
+          "acs": 206,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "1129",
+          "playerName": "Rossy",
+          "teamId": "427",
+          "mapKills": [
+            6,
+            18
+          ],
+          "rating": 0.92,
+          "acs": 184,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "26171",
+          "playerName": "Demon1",
+          "teamId": "427",
+          "mapKills": [
+            8,
+            10
+          ],
+          "rating": 0.59,
+          "acs": 148,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "2462",
+          "playerName": "keznit",
+          "teamId": "427",
+          "mapKills": [
+            7,
+            15
+          ],
+          "rating": 0.6,
+          "acs": 162,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "34400",
+          "playerName": "bao",
+          "teamId": "5248",
+          "mapKills": [
+            15,
+            19
+          ],
+          "rating": 1.34,
+          "acs": 217,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "14048",
+          "playerName": "zerona",
+          "teamId": "5248",
+          "mapKills": [
+            19,
+            17
+          ],
+          "rating": 1.31,
+          "acs": 266,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "8873",
+          "playerName": "dgzin",
+          "teamId": "5248",
+          "mapKills": [
+            19,
+            19
+          ],
+          "rating": 1.23,
+          "acs": 266,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "2164",
+          "playerName": "Paincakes",
+          "teamId": "5248",
+          "mapKills": [
+            10,
+            19
+          ],
+          "rating": 1.07,
+          "acs": 211,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "826",
+          "playerName": "supamen",
+          "teamId": "5248",
+          "mapKills": [
+            4,
+            15
+          ],
+          "rating": 0.79,
+          "acs": 149,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113811",
+      "vlrUrl": "https://www.vlr.gg/706352/kr-esports-vs-loud-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784332800,
+      "team1Id": "2355",
+      "team2Id": "6961",
+      "isComplete": true,
+      "team1Score": 1,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Lotus",
+          "team1Score": 13,
+          "team2Score": 9
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 15,
+          "team2Score": 17
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 3,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "8447",
+          "playerName": "Less",
+          "teamId": "2355",
+          "mapKills": [
+            27,
+            19,
+            3
+          ],
+          "rating": 0.97,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8673",
+          "playerName": "heat",
+          "teamId": "2355",
+          "mapKills": [
+            19,
+            24,
+            12
+          ],
+          "rating": 0.96,
+          "acs": 216,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "939",
+          "playerName": "mwzera",
+          "teamId": "2355",
+          "mapKills": [
+            14,
+            23,
+            9
+          ],
+          "rating": 0.99,
+          "acs": 186,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "727",
+          "playerName": "saadhak",
+          "teamId": "2355",
+          "mapKills": [
+            13,
+            20,
+            7
+          ],
+          "rating": 0.85,
+          "acs": 170,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "41135",
+          "playerName": "Dantedeu5",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            26,
+            7
+          ],
+          "rating": 0.76,
+          "acs": 172,
+          "k4": 1,
+          "k5": 1
+        },
+        {
+          "playerId": "28716",
+          "playerName": "lukxo",
+          "teamId": "6961",
+          "mapKills": [
+            18,
+            26,
+            20
+          ],
+          "rating": 1.2,
+          "acs": 248,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "41224",
+          "playerName": "tkzin",
+          "teamId": "6961",
+          "mapKills": [
+            15,
+            25,
+            20
+          ],
+          "rating": 1.12,
+          "acs": 235,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "10557",
+          "playerName": "Darker",
+          "teamId": "6961",
+          "mapKills": [
+            18,
+            26,
+            15
+          ],
+          "rating": 1.21,
+          "acs": 225,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "29242",
+          "playerName": "erde",
+          "teamId": "6961",
+          "mapKills": [
+            8,
+            16,
+            10
+          ],
+          "rating": 0.75,
+          "acs": 145,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "10885",
+          "playerName": "DaviH",
+          "teamId": "6961",
+          "mapKills": [
+            8,
+            21,
+            10
+          ],
+          "rating": 0.97,
+          "acs": 156,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113812",
+      "vlrUrl": "https://www.vlr.gg/706353/g2-esports-vs-100-thieves-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784408400,
+      "team1Id": "11058",
+      "team2Id": "120",
+      "isComplete": true,
+      "team1Score": 1,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 4,
+          "team2Score": 13
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 16,
+          "team2Score": 14
+        },
+        {
+          "name": "Haven",
+          "team1Score": 10,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "3993",
+          "playerName": "jawgemo",
+          "teamId": "11058",
+          "mapKills": [
+            14,
+            31,
+            15
+          ],
+          "rating": 1.21,
+          "acs": 265,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "15500",
+          "playerName": "trent",
+          "teamId": "11058",
+          "mapKills": [
+            12,
+            18,
+            9
+          ],
+          "rating": 0.98,
+          "acs": 163,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3885",
+          "playerName": "valyn",
+          "teamId": "11058",
+          "mapKills": [
+            8,
+            19,
+            19
+          ],
+          "rating": 1.01,
+          "acs": 187,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "2170",
+          "playerName": "BABYBAY",
+          "teamId": "11058",
+          "mapKills": [
+            7,
+            25,
+            13
+          ],
+          "rating": 0.93,
+          "acs": 186,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "7873",
+          "playerName": "leaf",
+          "teamId": "11058",
+          "mapKills": [
+            7,
+            16,
+            17
+          ],
+          "rating": 0.87,
+          "acs": 181,
+          "k4": 1,
+          "k5": 1
+        },
+        {
+          "playerId": "4147",
+          "playerName": "Cryocells",
+          "teamId": "120",
+          "mapKills": [
+            17,
+            15,
+            13
+          ],
+          "rating": 1.02,
+          "acs": 184,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3880",
+          "playerName": "bang",
+          "teamId": "120",
+          "mapKills": [
+            13,
+            17,
+            16
+          ],
+          "rating": 1.01,
+          "acs": 174,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29893",
+          "playerName": "Timotino",
+          "teamId": "120",
+          "mapKills": [
+            16,
+            26,
+            14
+          ],
+          "rating": 1.04,
+          "acs": 236,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "601",
+          "playerName": "Asuna",
+          "teamId": "120",
+          "mapKills": [
+            14,
+            25,
+            22
+          ],
+          "rating": 1.23,
+          "acs": 248,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "20140",
+          "playerName": "vora",
+          "teamId": "120",
+          "mapKills": [
+            10,
+            18,
+            17
+          ],
+          "rating": 0.94,
+          "acs": 191,
+          "k4": 0,
+          "k5": 1
+        }
+      ]
+    },
+    {
+      "id": "113813",
+      "vlrUrl": "https://www.vlr.gg/706354/nrg-vs-mibr-vct-2026-americas-stage-2-w1",
+      "gameweek": 1,
+      "scheduledAt": 1784419200,
+      "team1Id": "1034",
+      "team2Id": "7386",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Sunset",
+          "team1Score": 9,
+          "team2Score": 13
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 11
+        },
+        {
+          "name": "Summit",
+          "team1Score": 13,
+          "team2Score": 4
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "2172",
+          "playerName": "brawk",
+          "teamId": "1034",
+          "mapKills": [
+            15,
+            9,
+            11
+          ],
+          "rating": 0.87,
+          "acs": 174,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "11118",
+          "playerName": "skuba",
+          "teamId": "1034",
+          "mapKills": [
+            13,
+            20,
+            15
+          ],
+          "rating": 1.18,
+          "acs": 201,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11494",
+          "playerName": "keiko",
+          "teamId": "1034",
+          "mapKills": [
+            15,
+            23,
+            13
+          ],
+          "rating": 1.18,
+          "acs": 227,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "5132",
+          "playerName": "mada",
+          "teamId": "1034",
+          "mapKills": [
+            16,
+            21,
+            14
+          ],
+          "rating": 0.98,
+          "acs": 213,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11225",
+          "playerName": "Ethan",
+          "teamId": "1034",
+          "mapKills": [
+            8,
+            13,
+            23
+          ],
+          "rating": 1.11,
+          "acs": 209,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8480",
+          "playerName": "aspas",
+          "teamId": "7386",
+          "mapKills": [
+            25,
+            24,
+            9
+          ],
+          "rating": 1.15,
+          "acs": 243,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "1818",
+          "playerName": "tex",
+          "teamId": "7386",
+          "mapKills": [
+            18,
+            17,
+            6
+          ],
+          "rating": 1.0,
+          "acs": 181,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21668",
+          "playerName": "Verno",
+          "teamId": "7386",
+          "mapKills": [
+            13,
+            15,
+            13
+          ],
+          "rating": 1.01,
+          "acs": 179,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "7603",
+          "playerName": "Mazino",
+          "teamId": "7386",
+          "mapKills": [
+            15,
+            7,
+            6
+          ],
+          "rating": 0.72,
+          "acs": 142,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4004",
+          "playerName": "zekken",
+          "teamId": "7386",
+          "mapKills": [
+            10,
+            19,
+            12
+          ],
+          "rating": 0.97,
+          "acs": 187,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113814",
+      "vlrUrl": "https://www.vlr.gg/706355/evil-geniuses-vs-leviat-n-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1784840400,
+      "team1Id": "2359",
+      "team2Id": "5248",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 5
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 5
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "21659",
+          "playerName": "Sato",
+          "teamId": "2359",
+          "mapKills": [
+            19,
+            12
+          ],
+          "rating": 1.24,
+          "acs": 247,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "8549",
+          "playerName": "kiNgg",
+          "teamId": "2359",
+          "mapKills": [
+            14,
+            18
+          ],
+          "rating": 1.51,
+          "acs": 238,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21251",
+          "playerName": "blowz",
+          "teamId": "2359",
+          "mapKills": [
+            14,
+            18
+          ],
+          "rating": 1.43,
+          "acs": 224,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21661",
+          "playerName": "spike",
+          "teamId": "2359",
+          "mapKills": [
+            17,
+            13
+          ],
+          "rating": 1.0,
+          "acs": 228,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29243",
+          "playerName": "Neon",
+          "teamId": "2359",
+          "mapKills": [
+            10,
+            17
+          ],
+          "rating": 1.25,
+          "acs": 195,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "826",
+          "playerName": "supamen",
+          "teamId": "5248",
+          "mapKills": [
+            15,
+            6
+          ],
+          "rating": 0.75,
+          "acs": 172,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8873",
+          "playerName": "dgzin",
+          "teamId": "5248",
+          "mapKills": [
+            12,
+            14
+          ],
+          "rating": 0.9,
+          "acs": 220,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "34400",
+          "playerName": "bao",
+          "teamId": "5248",
+          "mapKills": [
+            5,
+            11
+          ],
+          "rating": 0.74,
+          "acs": 145,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "14048",
+          "playerName": "zerona",
+          "teamId": "5248",
+          "mapKills": [
+            8,
+            8
+          ],
+          "rating": 0.5,
+          "acs": 147,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2164",
+          "playerName": "Paincakes",
+          "teamId": "5248",
+          "mapKills": [
+            8,
+            8
+          ],
+          "rating": 0.58,
+          "acs": 124,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113815",
+      "vlrUrl": "https://www.vlr.gg/706356/envy-vs-mibr-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1784851200,
+      "team1Id": "427",
+      "team2Id": "7386",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 4,
+          "team2Score": 13
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 3,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "1129",
+          "playerName": "Rossy",
+          "teamId": "427",
+          "mapKills": [
+            17,
+            9
+          ],
+          "rating": 1.11,
+          "acs": 224,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "26171",
+          "playerName": "Demon1",
+          "teamId": "427",
+          "mapKills": [
+            10,
+            12
+          ],
+          "rating": 0.79,
+          "acs": 190,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8286",
+          "playerName": "GLYPH",
+          "teamId": "427",
+          "mapKills": [
+            9,
+            6
+          ],
+          "rating": 0.51,
+          "acs": 138,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41798",
+          "playerName": "nightz",
+          "teamId": "427",
+          "mapKills": [
+            5,
+            9
+          ],
+          "rating": 0.52,
+          "acs": 139,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2462",
+          "playerName": "keznit",
+          "teamId": "427",
+          "mapKills": [
+            6,
+            3
+          ],
+          "rating": 0.27,
+          "acs": 97,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "7603",
+          "playerName": "Mazino",
+          "teamId": "7386",
+          "mapKills": [
+            20,
+            11
+          ],
+          "rating": 1.74,
+          "acs": 246,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "4004",
+          "playerName": "zekken",
+          "teamId": "7386",
+          "mapKills": [
+            18,
+            12
+          ],
+          "rating": 1.48,
+          "acs": 269,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "21668",
+          "playerName": "Verno",
+          "teamId": "7386",
+          "mapKills": [
+            13,
+            18
+          ],
+          "rating": 1.42,
+          "acs": 272,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "8480",
+          "playerName": "aspas",
+          "teamId": "7386",
+          "mapKills": [
+            13,
+            18
+          ],
+          "rating": 1.19,
+          "acs": 241,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1818",
+          "playerName": "tex",
+          "teamId": "7386",
+          "mapKills": [
+            8,
+            14
+          ],
+          "rating": 1.11,
+          "acs": 189,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113816",
+      "vlrUrl": "https://www.vlr.gg/706357/furia-vs-nrg-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1784926800,
+      "team1Id": "1034",
+      "team2Id": "2406",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 14,
+          "team2Score": 12
+        },
+        {
+          "name": "Summit",
+          "team1Score": 13,
+          "team2Score": 7
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "5132",
+          "playerName": "mada",
+          "teamId": "1034",
+          "mapKills": [
+            21,
+            19
+          ],
+          "rating": 1.36,
+          "acs": 246,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2172",
+          "playerName": "brawk",
+          "teamId": "1034",
+          "mapKills": [
+            17,
+            17
+          ],
+          "rating": 1.26,
+          "acs": 220,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11225",
+          "playerName": "Ethan",
+          "teamId": "1034",
+          "mapKills": [
+            17,
+            16
+          ],
+          "rating": 1.21,
+          "acs": 201,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "11494",
+          "playerName": "keiko",
+          "teamId": "1034",
+          "mapKills": [
+            22,
+            12
+          ],
+          "rating": 0.95,
+          "acs": 205,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "11118",
+          "playerName": "skuba",
+          "teamId": "1034",
+          "mapKills": [
+            13,
+            14
+          ],
+          "rating": 0.9,
+          "acs": 167,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "37354",
+          "playerName": "basic",
+          "teamId": "2406",
+          "mapKills": [
+            17,
+            13
+          ],
+          "rating": 0.98,
+          "acs": 177,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3722",
+          "playerName": "koalanoob",
+          "teamId": "2406",
+          "mapKills": [
+            23,
+            11
+          ],
+          "rating": 0.81,
+          "acs": 200,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "619",
+          "playerName": "C0M",
+          "teamId": "2406",
+          "mapKills": [
+            16,
+            6
+          ],
+          "rating": 0.74,
+          "acs": 139,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "5957",
+          "playerName": "artzin",
+          "teamId": "2406",
+          "mapKills": [
+            14,
+            13
+          ],
+          "rating": 0.83,
+          "acs": 179,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "24007",
+          "playerName": "Shyy",
+          "teamId": "2406",
+          "mapKills": [
+            13,
+            14
+          ],
+          "rating": 0.85,
+          "acs": 165,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113817",
+      "vlrUrl": "https://www.vlr.gg/706358/100-thieves-vs-kr-esports-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1784937600,
+      "team1Id": "120",
+      "team2Id": "2355",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 0
+        },
+        {
+          "name": "Ascent",
+          "team1Score": 13,
+          "team2Score": 10
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "29893",
+          "playerName": "Timotino",
+          "teamId": "120",
+          "mapKills": [
+            14,
+            21
+          ],
+          "rating": 1.43,
+          "acs": 266,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4147",
+          "playerName": "Cryocells",
+          "teamId": "120",
+          "mapKills": [
+            18,
+            17
+          ],
+          "rating": 1.4,
+          "acs": 253,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "601",
+          "playerName": "Asuna",
+          "teamId": "120",
+          "mapKills": [
+            14,
+            19
+          ],
+          "rating": 1.36,
+          "acs": 261,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "20140",
+          "playerName": "vora",
+          "teamId": "120",
+          "mapKills": [
+            9,
+            18
+          ],
+          "rating": 1.28,
+          "acs": 196,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3880",
+          "playerName": "bang",
+          "teamId": "120",
+          "mapKills": [
+            9,
+            13
+          ],
+          "rating": 1.05,
+          "acs": 169,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "939",
+          "playerName": "mwzera",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            13
+          ],
+          "rating": 0.89,
+          "acs": 181,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8447",
+          "playerName": "Less",
+          "teamId": "2355",
+          "mapKills": [
+            4,
+            13
+          ],
+          "rating": 0.57,
+          "acs": 159,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "41135",
+          "playerName": "Dantedeu5",
+          "teamId": "2355",
+          "mapKills": [
+            6,
+            13
+          ],
+          "rating": 0.55,
+          "acs": 148,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8673",
+          "playerName": "heat",
+          "teamId": "2355",
+          "mapKills": [
+            2,
+            26
+          ],
+          "rating": 1.0,
+          "acs": 211,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "727",
+          "playerName": "saadhak",
+          "teamId": "2355",
+          "mapKills": [
+            3,
+            7
+          ],
+          "rating": 0.39,
+          "acs": 96,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113818",
+      "vlrUrl": "https://www.vlr.gg/706359/g2-esports-vs-cloud9-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1785013200,
+      "team1Id": "11058",
+      "team2Id": "188",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 1
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 6
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "15500",
+          "playerName": "trent",
+          "teamId": "11058",
+          "mapKills": [
+            14,
+            11
+          ],
+          "rating": 1.5,
+          "acs": 247,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "7873",
+          "playerName": "leaf",
+          "teamId": "11058",
+          "mapKills": [
+            14,
+            12
+          ],
+          "rating": 1.18,
+          "acs": 196,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "3885",
+          "playerName": "valyn",
+          "teamId": "11058",
+          "mapKills": [
+            16,
+            14
+          ],
+          "rating": 1.21,
+          "acs": 231,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "3993",
+          "playerName": "jawgemo",
+          "teamId": "11058",
+          "mapKills": [
+            13,
+            17
+          ],
+          "rating": 1.23,
+          "acs": 236,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2170",
+          "playerName": "BABYBAY",
+          "teamId": "11058",
+          "mapKills": [
+            11,
+            15
+          ],
+          "rating": 1.19,
+          "acs": 191,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "729",
+          "playerName": "Zellsis",
+          "teamId": "188",
+          "mapKills": [
+            9,
+            5
+          ],
+          "rating": 0.65,
+          "acs": 137,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "44842",
+          "playerName": "Jackk",
+          "teamId": "188",
+          "mapKills": [
+            6,
+            7
+          ],
+          "rating": 0.69,
+          "acs": 137,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10053",
+          "playerName": "FireBallOps",
+          "teamId": "188",
+          "mapKills": [
+            5,
+            11
+          ],
+          "rating": 0.68,
+          "acs": 151,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "18796",
+          "playerName": "OXY",
+          "teamId": "188",
+          "mapKills": [
+            6,
+            17
+          ],
+          "rating": 0.89,
+          "acs": 220,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "17433",
+          "playerName": "v1c",
+          "teamId": "188",
+          "mapKills": [
+            3,
+            19
+          ],
+          "rating": 0.75,
+          "acs": 199,
+          "k4": 0,
+          "k5": 1
+        }
+      ]
+    },
+    {
+      "id": "113819",
+      "vlrUrl": "https://www.vlr.gg/706360/sentinels-vs-loud-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1785024000,
+      "team1Id": "2",
+      "team2Id": "6961",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Lotus",
+          "team1Score": 13,
+          "team2Score": 6
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 7
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "1265",
+          "playerName": "johnqt",
+          "teamId": "2",
+          "mapKills": [
+            21,
+            16
+          ],
+          "rating": 1.46,
+          "acs": 240,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8419",
+          "playerName": "Reduxx",
+          "teamId": "2",
+          "mapKills": [
+            16,
+            10
+          ],
+          "rating": 0.91,
+          "acs": 185,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4581",
+          "playerName": "JonahP",
+          "teamId": "2",
+          "mapKills": [
+            14,
+            13
+          ],
+          "rating": 1.21,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5395",
+          "playerName": "cortezia",
+          "teamId": "2",
+          "mapKills": [
+            10,
+            20
+          ],
+          "rating": 1.3,
+          "acs": 216,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "34057",
+          "playerName": "Jerrwin",
+          "teamId": "2",
+          "mapKills": [
+            12,
+            16
+          ],
+          "rating": 0.93,
+          "acs": 201,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10885",
+          "playerName": "DaviH",
+          "teamId": "6961",
+          "mapKills": [
+            12,
+            9
+          ],
+          "rating": 0.85,
+          "acs": 148,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29242",
+          "playerName": "erde",
+          "teamId": "6961",
+          "mapKills": [
+            12,
+            6
+          ],
+          "rating": 0.58,
+          "acs": 136,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "28716",
+          "playerName": "lukxo",
+          "teamId": "6961",
+          "mapKills": [
+            11,
+            13
+          ],
+          "rating": 0.93,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41224",
+          "playerName": "tkzin",
+          "teamId": "6961",
+          "mapKills": [
+            12,
+            16
+          ],
+          "rating": 0.94,
+          "acs": 201,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "10557",
+          "playerName": "Darker",
+          "teamId": "6961",
+          "mapKills": [
+            12,
+            11
+          ],
+          "rating": 0.8,
+          "acs": 172,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113820",
+      "vlrUrl": "https://www.vlr.gg/706361/envy-vs-leviat-n-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1785099600,
+      "team1Id": "2359",
+      "team2Id": "427",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Split",
+          "team1Score": 4,
+          "team2Score": 13
+        },
+        {
+          "name": "Summit",
+          "team1Score": 8,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "1129",
+          "playerName": "Rossy",
+          "teamId": "2359",
+          "mapKills": [
+            10,
+            6
+          ],
+          "rating": 0.87,
+          "acs": 140,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41798",
+          "playerName": "nightz",
+          "teamId": "2359",
+          "mapKills": [
+            9,
+            14
+          ],
+          "rating": 1.02,
+          "acs": 182,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8286",
+          "playerName": "GLYPH",
+          "teamId": "2359",
+          "mapKills": [
+            8,
+            12
+          ],
+          "rating": 0.79,
+          "acs": 141,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2462",
+          "playerName": "keznit",
+          "teamId": "2359",
+          "mapKills": [
+            8,
+            9
+          ],
+          "rating": 0.47,
+          "acs": 144,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "26171",
+          "playerName": "Demon1",
+          "teamId": "2359",
+          "mapKills": [
+            5,
+            15
+          ],
+          "rating": 0.66,
+          "acs": 136,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21661",
+          "playerName": "spike",
+          "teamId": "427",
+          "mapKills": [
+            22,
+            24
+          ],
+          "rating": 1.59,
+          "acs": 321,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "21659",
+          "playerName": "Sato",
+          "teamId": "427",
+          "mapKills": [
+            19,
+            15
+          ],
+          "rating": 1.35,
+          "acs": 239,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8549",
+          "playerName": "kiNgg",
+          "teamId": "427",
+          "mapKills": [
+            17,
+            10
+          ],
+          "rating": 1.16,
+          "acs": 198,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "21251",
+          "playerName": "blowz",
+          "teamId": "427",
+          "mapKills": [
+            7,
+            15
+          ],
+          "rating": 1.13,
+          "acs": 165,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29243",
+          "playerName": "Neon",
+          "teamId": "427",
+          "mapKills": [
+            9,
+            15
+          ],
+          "rating": 0.88,
+          "acs": 171,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113821",
+      "vlrUrl": "https://www.vlr.gg/706362/furia-vs-mibr-vct-2026-americas-stage-2-w2",
+      "gameweek": 2,
+      "scheduledAt": 1785110400,
+      "team1Id": "2406",
+      "team2Id": "7386",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 12,
+          "team2Score": 14
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 9,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "24007",
+          "playerName": "Shyy",
+          "teamId": "2406",
+          "mapKills": [
+            19,
+            14
+          ],
+          "rating": 1.03,
+          "acs": 195,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "37354",
+          "playerName": "basic",
+          "teamId": "2406",
+          "mapKills": [
+            24,
+            16
+          ],
+          "rating": 1.03,
+          "acs": 207,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5957",
+          "playerName": "artzin",
+          "teamId": "2406",
+          "mapKills": [
+            18,
+            12
+          ],
+          "rating": 0.83,
+          "acs": 195,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3722",
+          "playerName": "koalanoob",
+          "teamId": "2406",
+          "mapKills": [
+            15,
+            14
+          ],
+          "rating": 0.74,
+          "acs": 201,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "619",
+          "playerName": "C0M",
+          "teamId": "2406",
+          "mapKills": [
+            10,
+            20
+          ],
+          "rating": 0.96,
+          "acs": 184,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4004",
+          "playerName": "zekken",
+          "teamId": "7386",
+          "mapKills": [
+            30,
+            11
+          ],
+          "rating": 1.2,
+          "acs": 246,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "7603",
+          "playerName": "Mazino",
+          "teamId": "7386",
+          "mapKills": [
+            20,
+            11
+          ],
+          "rating": 0.98,
+          "acs": 195,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21668",
+          "playerName": "Verno",
+          "teamId": "7386",
+          "mapKills": [
+            14,
+            24
+          ],
+          "rating": 1.38,
+          "acs": 219,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1818",
+          "playerName": "tex",
+          "teamId": "7386",
+          "mapKills": [
+            17,
+            20
+          ],
+          "rating": 1.03,
+          "acs": 209,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8480",
+          "playerName": "aspas",
+          "teamId": "7386",
+          "mapKills": [
+            14,
+            17
+          ],
+          "rating": 0.9,
+          "acs": 184,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113822",
+      "vlrUrl": "https://www.vlr.gg/706364/kr-esports-vs-g2-esports-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785445200,
+      "team1Id": "11058",
+      "team2Id": "2355",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 8
+        },
+        {
+          "name": "Lotus",
+          "team1Score": 13,
+          "team2Score": 10
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "15500",
+          "playerName": "trent",
+          "teamId": "11058",
+          "mapKills": [
+            17,
+            14
+          ],
+          "rating": 1.18,
+          "acs": 185,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3993",
+          "playerName": "jawgemo",
+          "teamId": "11058",
+          "mapKills": [
+            20,
+            12
+          ],
+          "rating": 0.97,
+          "acs": 218,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3885",
+          "playerName": "valyn",
+          "teamId": "11058",
+          "mapKills": [
+            19,
+            8
+          ],
+          "rating": 0.86,
+          "acs": 183,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2170",
+          "playerName": "BABYBAY",
+          "teamId": "11058",
+          "mapKills": [
+            10,
+            31
+          ],
+          "rating": 1.41,
+          "acs": 246,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "7873",
+          "playerName": "leaf",
+          "teamId": "11058",
+          "mapKills": [
+            10,
+            19
+          ],
+          "rating": 0.94,
+          "acs": 202,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8673",
+          "playerName": "heat",
+          "teamId": "2355",
+          "mapKills": [
+            24,
+            15
+          ],
+          "rating": 1.22,
+          "acs": 230,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "939",
+          "playerName": "mwzera",
+          "teamId": "2355",
+          "mapKills": [
+            15,
+            19
+          ],
+          "rating": 1.12,
+          "acs": 224,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8447",
+          "playerName": "Less",
+          "teamId": "2355",
+          "mapKills": [
+            11,
+            14
+          ],
+          "rating": 0.83,
+          "acs": 184,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41135",
+          "playerName": "Dantedeu5",
+          "teamId": "2355",
+          "mapKills": [
+            11,
+            12
+          ],
+          "rating": 0.69,
+          "acs": 155,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "727",
+          "playerName": "saadhak",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            15
+          ],
+          "rating": 0.7,
+          "acs": 139,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113823",
+      "vlrUrl": "https://www.vlr.gg/706365/100-thieves-vs-sentinels-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785456000,
+      "team1Id": "120",
+      "team2Id": "2",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 15
+        },
+        {
+          "name": "Ascent",
+          "team1Score": 13,
+          "team2Score": 8
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 5
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "601",
+          "playerName": "Asuna",
+          "teamId": "120",
+          "mapKills": [
+            27,
+            20,
+            20
+          ],
+          "rating": 1.49,
+          "acs": 302,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "4147",
+          "playerName": "Cryocells",
+          "teamId": "120",
+          "mapKills": [
+            20,
+            20,
+            14
+          ],
+          "rating": 1.16,
+          "acs": 207,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "3880",
+          "playerName": "bang",
+          "teamId": "120",
+          "mapKills": [
+            16,
+            7,
+            13
+          ],
+          "rating": 0.96,
+          "acs": 153,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "20140",
+          "playerName": "vora",
+          "teamId": "120",
+          "mapKills": [
+            19,
+            6,
+            14
+          ],
+          "rating": 0.94,
+          "acs": 174,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29893",
+          "playerName": "Timotino",
+          "teamId": "120",
+          "mapKills": [
+            14,
+            24,
+            11
+          ],
+          "rating": 0.92,
+          "acs": 204,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "1265",
+          "playerName": "johnqt",
+          "teamId": "2",
+          "mapKills": [
+            24,
+            14,
+            8
+          ],
+          "rating": 1.13,
+          "acs": 197,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "34057",
+          "playerName": "Jerrwin",
+          "teamId": "2",
+          "mapKills": [
+            25,
+            13,
+            13
+          ],
+          "rating": 0.97,
+          "acs": 233,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "5395",
+          "playerName": "cortezia",
+          "teamId": "2",
+          "mapKills": [
+            19,
+            7,
+            4
+          ],
+          "rating": 0.73,
+          "acs": 142,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8419",
+          "playerName": "Reduxx",
+          "teamId": "2",
+          "mapKills": [
+            24,
+            12,
+            9
+          ],
+          "rating": 0.79,
+          "acs": 183,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4581",
+          "playerName": "JonahP",
+          "teamId": "2",
+          "mapKills": [
+            14,
+            13,
+            17
+          ],
+          "rating": 0.93,
+          "acs": 185,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113824",
+      "vlrUrl": "https://www.vlr.gg/706366/cloud9-vs-loud-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785531600,
+      "team1Id": "188",
+      "team2Id": "6961",
+      "isComplete": true,
+      "team1Score": 1,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 13,
+          "team2Score": 8
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 8,
+          "team2Score": 13
+        },
+        {
+          "name": "Summit",
+          "team1Score": 8,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "44842",
+          "playerName": "Jackk",
+          "teamId": "188",
+          "mapKills": [
+            19,
+            15,
+            11
+          ],
+          "rating": 1.19,
+          "acs": 201,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "18796",
+          "playerName": "OXY",
+          "teamId": "188",
+          "mapKills": [
+            20,
+            12,
+            17
+          ],
+          "rating": 0.9,
+          "acs": 224,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "729",
+          "playerName": "Zellsis",
+          "teamId": "188",
+          "mapKills": [
+            14,
+            12,
+            8
+          ],
+          "rating": 0.83,
+          "acs": 154,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10053",
+          "playerName": "FireBallOps",
+          "teamId": "188",
+          "mapKills": [
+            17,
+            18,
+            24
+          ],
+          "rating": 1.2,
+          "acs": 259,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "17433",
+          "playerName": "v1c",
+          "teamId": "188",
+          "mapKills": [
+            11,
+            14,
+            8
+          ],
+          "rating": 0.76,
+          "acs": 160,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29242",
+          "playerName": "erde",
+          "teamId": "6961",
+          "mapKills": [
+            14,
+            12,
+            14
+          ],
+          "rating": 1.02,
+          "acs": 175,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10885",
+          "playerName": "DaviH",
+          "teamId": "6961",
+          "mapKills": [
+            13,
+            12,
+            16
+          ],
+          "rating": 1.08,
+          "acs": 183,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "41224",
+          "playerName": "tkzin",
+          "teamId": "6961",
+          "mapKills": [
+            17,
+            22,
+            14
+          ],
+          "rating": 0.98,
+          "acs": 241,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "28716",
+          "playerName": "lukxo",
+          "teamId": "6961",
+          "mapKills": [
+            17,
+            30,
+            24
+          ],
+          "rating": 1.37,
+          "acs": 281,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "10557",
+          "playerName": "Darker",
+          "teamId": "6961",
+          "mapKills": [
+            12,
+            9,
+            13
+          ],
+          "rating": 0.79,
+          "acs": 171,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113825",
+      "vlrUrl": "https://www.vlr.gg/706367/evil-geniuses-vs-mibr-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785542400,
+      "team1Id": "5248",
+      "team2Id": "7386",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 12,
+          "team2Score": 14
+        },
+        {
+          "name": "Ascent",
+          "team1Score": 2,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "34400",
+          "playerName": "bao",
+          "teamId": "5248",
+          "mapKills": [
+            21,
+            9
+          ],
+          "rating": 1.09,
+          "acs": 209,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "826",
+          "playerName": "supamen",
+          "teamId": "5248",
+          "mapKills": [
+            21,
+            9
+          ],
+          "rating": 1.0,
+          "acs": 205,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8873",
+          "playerName": "dgzin",
+          "teamId": "5248",
+          "mapKills": [
+            22,
+            11
+          ],
+          "rating": 0.94,
+          "acs": 232,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2164",
+          "playerName": "Paincakes",
+          "teamId": "5248",
+          "mapKills": [
+            16,
+            5
+          ],
+          "rating": 0.74,
+          "acs": 171,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "14048",
+          "playerName": "zerona",
+          "teamId": "5248",
+          "mapKills": [
+            16,
+            8
+          ],
+          "rating": 0.74,
+          "acs": 169,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8480",
+          "playerName": "aspas",
+          "teamId": "7386",
+          "mapKills": [
+            25,
+            17
+          ],
+          "rating": 1.51,
+          "acs": 284,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21668",
+          "playerName": "Verno",
+          "teamId": "7386",
+          "mapKills": [
+            22,
+            17
+          ],
+          "rating": 1.5,
+          "acs": 257,
+          "k4": 3,
+          "k5": 0
+        },
+        {
+          "playerId": "7603",
+          "playerName": "Mazino",
+          "teamId": "7386",
+          "mapKills": [
+            18,
+            9
+          ],
+          "rating": 0.85,
+          "acs": 204,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "1818",
+          "playerName": "tex",
+          "teamId": "7386",
+          "mapKills": [
+            11,
+            10
+          ],
+          "rating": 0.82,
+          "acs": 147,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4004",
+          "playerName": "zekken",
+          "teamId": "7386",
+          "mapKills": [
+            15,
+            18
+          ],
+          "rating": 0.93,
+          "acs": 226,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113826",
+      "vlrUrl": "https://www.vlr.gg/706368/envy-vs-furia-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785618000,
+      "team1Id": "2406",
+      "team2Id": "427",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Haven",
+          "team1Score": 15,
+          "team2Score": 17
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 9
+        },
+        {
+          "name": "Ascent",
+          "team1Score": 13,
+          "team2Score": 6
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "41798",
+          "playerName": "nightz",
+          "teamId": "2406",
+          "mapKills": [
+            25,
+            22,
+            17
+          ],
+          "rating": 1.26,
+          "acs": 247,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "26171",
+          "playerName": "Demon1",
+          "teamId": "2406",
+          "mapKills": [
+            25,
+            11,
+            22
+          ],
+          "rating": 1.21,
+          "acs": 222,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8286",
+          "playerName": "GLYPH",
+          "teamId": "2406",
+          "mapKills": [
+            18,
+            13,
+            7
+          ],
+          "rating": 0.95,
+          "acs": 147,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1129",
+          "playerName": "Rossy",
+          "teamId": "2406",
+          "mapKills": [
+            16,
+            20,
+            15
+          ],
+          "rating": 1.1,
+          "acs": 198,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2462",
+          "playerName": "keznit",
+          "teamId": "2406",
+          "mapKills": [
+            14,
+            12,
+            17
+          ],
+          "rating": 0.75,
+          "acs": 178,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "37354",
+          "playerName": "basic",
+          "teamId": "427",
+          "mapKills": [
+            24,
+            17,
+            14
+          ],
+          "rating": 1.28,
+          "acs": 216,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "24007",
+          "playerName": "Shyy",
+          "teamId": "427",
+          "mapKills": [
+            24,
+            9,
+            12
+          ],
+          "rating": 0.93,
+          "acs": 175,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "619",
+          "playerName": "C0M",
+          "teamId": "427",
+          "mapKills": [
+            25,
+            17,
+            11
+          ],
+          "rating": 1.05,
+          "acs": 219,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5957",
+          "playerName": "artzin",
+          "teamId": "427",
+          "mapKills": [
+            25,
+            13,
+            7
+          ],
+          "rating": 0.81,
+          "acs": 186,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "3722",
+          "playerName": "koalanoob",
+          "teamId": "427",
+          "mapKills": [
+            19,
+            13,
+            7
+          ],
+          "rating": 0.6,
+          "acs": 146,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113827",
+      "vlrUrl": "https://www.vlr.gg/706369/leviat-n-vs-nrg-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785628800,
+      "team1Id": "1034",
+      "team2Id": "2359",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Summit",
+          "team1Score": 13,
+          "team2Score": 10
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 6,
+          "team2Score": 13
+        },
+        {
+          "name": "Haven",
+          "team1Score": 16,
+          "team2Score": 14
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "2172",
+          "playerName": "brawk",
+          "teamId": "1034",
+          "mapKills": [
+            19,
+            7,
+            21
+          ],
+          "rating": 1.03,
+          "acs": 191,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11225",
+          "playerName": "Ethan",
+          "teamId": "1034",
+          "mapKills": [
+            15,
+            17,
+            11
+          ],
+          "rating": 0.96,
+          "acs": 182,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11494",
+          "playerName": "keiko",
+          "teamId": "1034",
+          "mapKills": [
+            16,
+            12,
+            20
+          ],
+          "rating": 1.06,
+          "acs": 183,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "11118",
+          "playerName": "skuba",
+          "teamId": "1034",
+          "mapKills": [
+            14,
+            14,
+            23
+          ],
+          "rating": 1.22,
+          "acs": 203,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5132",
+          "playerName": "mada",
+          "teamId": "1034",
+          "mapKills": [
+            10,
+            11,
+            22
+          ],
+          "rating": 0.83,
+          "acs": 174,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8549",
+          "playerName": "kiNgg",
+          "teamId": "2359",
+          "mapKills": [
+            21,
+            17,
+            22
+          ],
+          "rating": 1.18,
+          "acs": 230,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "29243",
+          "playerName": "Neon",
+          "teamId": "2359",
+          "mapKills": [
+            18,
+            15,
+            17
+          ],
+          "rating": 0.99,
+          "acs": 182,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "21251",
+          "playerName": "blowz",
+          "teamId": "2359",
+          "mapKills": [
+            9,
+            12,
+            15
+          ],
+          "rating": 0.85,
+          "acs": 149,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21659",
+          "playerName": "Sato",
+          "teamId": "2359",
+          "mapKills": [
+            8,
+            13,
+            22
+          ],
+          "rating": 0.94,
+          "acs": 184,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21661",
+          "playerName": "spike",
+          "teamId": "2359",
+          "mapKills": [
+            9,
+            18,
+            26
+          ],
+          "rating": 0.85,
+          "acs": 215,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113828",
+      "vlrUrl": "https://www.vlr.gg/706370/cloud9-vs-kr-esports-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785704400,
+      "team1Id": "188",
+      "team2Id": "2355",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 7
+        },
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 5
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "18796",
+          "playerName": "OXY",
+          "teamId": "188",
+          "mapKills": [
+            33,
+            14
+          ],
+          "rating": 1.48,
+          "acs": 323,
+          "k4": 3,
+          "k5": 0
+        },
+        {
+          "playerId": "44842",
+          "playerName": "Jackk",
+          "teamId": "188",
+          "mapKills": [
+            11,
+            9
+          ],
+          "rating": 1.03,
+          "acs": 145,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "729",
+          "playerName": "Zellsis",
+          "teamId": "188",
+          "mapKills": [
+            10,
+            19
+          ],
+          "rating": 1.22,
+          "acs": 217,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "17433",
+          "playerName": "v1c",
+          "teamId": "188",
+          "mapKills": [
+            13,
+            17
+          ],
+          "rating": 1.28,
+          "acs": 216,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10053",
+          "playerName": "FireBallOps",
+          "teamId": "188",
+          "mapKills": [
+            12,
+            12
+          ],
+          "rating": 0.95,
+          "acs": 180,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8447",
+          "playerName": "Less",
+          "teamId": "2355",
+          "mapKills": [
+            18,
+            11
+          ],
+          "rating": 1.04,
+          "acs": 225,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "41135",
+          "playerName": "Dantedeu5",
+          "teamId": "2355",
+          "mapKills": [
+            20,
+            7
+          ],
+          "rating": 0.79,
+          "acs": 202,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "939",
+          "playerName": "mwzera",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            11
+          ],
+          "rating": 0.73,
+          "acs": 151,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "727",
+          "playerName": "saadhak",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            7
+          ],
+          "rating": 0.53,
+          "acs": 118,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8673",
+          "playerName": "heat",
+          "teamId": "2355",
+          "mapKills": [
+            8,
+            18
+          ],
+          "rating": 0.93,
+          "acs": 210,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113829",
+      "vlrUrl": "https://www.vlr.gg/706371/g2-esports-vs-sentinels-vct-2026-americas-stage-2-w3",
+      "gameweek": 3,
+      "scheduledAt": 1785715200,
+      "team1Id": "11058",
+      "team2Id": "2",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 1,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 11,
+          "team2Score": 13
+        },
+        {
+          "name": "Lotus",
+          "team1Score": 13,
+          "team2Score": 10
+        },
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 8
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "2170",
+          "playerName": "BABYBAY",
+          "teamId": "11058",
+          "mapKills": [
+            20,
+            18,
+            15
+          ],
+          "rating": 1.16,
+          "acs": 204,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "7873",
+          "playerName": "leaf",
+          "teamId": "11058",
+          "mapKills": [
+            18,
+            13,
+            25
+          ],
+          "rating": 1.29,
+          "acs": 234,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "15500",
+          "playerName": "trent",
+          "teamId": "11058",
+          "mapKills": [
+            14,
+            17,
+            12
+          ],
+          "rating": 1.03,
+          "acs": 180,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "3993",
+          "playerName": "jawgemo",
+          "teamId": "11058",
+          "mapKills": [
+            17,
+            13,
+            15
+          ],
+          "rating": 0.75,
+          "acs": 191,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3885",
+          "playerName": "valyn",
+          "teamId": "11058",
+          "mapKills": [
+            11,
+            19,
+            11
+          ],
+          "rating": 1.0,
+          "acs": 171,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "34057",
+          "playerName": "Jerrwin",
+          "teamId": "2",
+          "mapKills": [
+            24,
+            15,
+            10
+          ],
+          "rating": 0.94,
+          "acs": 216,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5395",
+          "playerName": "cortezia",
+          "teamId": "2",
+          "mapKills": [
+            19,
+            20,
+            12
+          ],
+          "rating": 1.01,
+          "acs": 210,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8419",
+          "playerName": "Reduxx",
+          "teamId": "2",
+          "mapKills": [
+            18,
+            9,
+            15
+          ],
+          "rating": 0.78,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1265",
+          "playerName": "johnqt",
+          "teamId": "2",
+          "mapKills": [
+            15,
+            23,
+            14
+          ],
+          "rating": 1.16,
+          "acs": 200,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4581",
+          "playerName": "JonahP",
+          "teamId": "2",
+          "mapKills": [
+            13,
+            13,
+            13
+          ],
+          "rating": 0.89,
+          "acs": 177,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113830",
+      "vlrUrl": "https://www.vlr.gg/706372/evil-geniuses-vs-furia-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786050000,
+      "team1Id": "2406",
+      "team2Id": "5248",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Summit",
+          "team1Score": 11,
+          "team2Score": 13
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 3,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "37354",
+          "playerName": "basic",
+          "teamId": "2406",
+          "mapKills": [
+            22,
+            12
+          ],
+          "rating": 1.35,
+          "acs": 238,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "24007",
+          "playerName": "Shyy",
+          "teamId": "2406",
+          "mapKills": [
+            15,
+            7
+          ],
+          "rating": 0.92,
+          "acs": 157,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3722",
+          "playerName": "koalanoob",
+          "teamId": "2406",
+          "mapKills": [
+            17,
+            13
+          ],
+          "rating": 1.11,
+          "acs": 211,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "5957",
+          "playerName": "artzin",
+          "teamId": "2406",
+          "mapKills": [
+            14,
+            6
+          ],
+          "rating": 0.69,
+          "acs": 146,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "619",
+          "playerName": "C0M",
+          "teamId": "2406",
+          "mapKills": [
+            7,
+            3
+          ],
+          "rating": 0.43,
+          "acs": 103,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "826",
+          "playerName": "supamen",
+          "teamId": "5248",
+          "mapKills": [
+            19,
+            10
+          ],
+          "rating": 1.04,
+          "acs": 192,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2164",
+          "playerName": "Paincakes",
+          "teamId": "5248",
+          "mapKills": [
+            12,
+            7
+          ],
+          "rating": 0.97,
+          "acs": 148,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "8873",
+          "playerName": "dgzin",
+          "teamId": "5248",
+          "mapKills": [
+            17,
+            19
+          ],
+          "rating": 1.16,
+          "acs": 252,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "14048",
+          "playerName": "zerona",
+          "teamId": "5248",
+          "mapKills": [
+            13,
+            9
+          ],
+          "rating": 0.81,
+          "acs": 159,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "34400",
+          "playerName": "bao",
+          "teamId": "5248",
+          "mapKills": [
+            13,
+            16
+          ],
+          "rating": 1.14,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113831",
+      "vlrUrl": "https://www.vlr.gg/706373/envy-vs-nrg-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786060800,
+      "team1Id": "1034",
+      "team2Id": "427",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Breeze",
+          "team1Score": 6,
+          "team2Score": 13
+        },
+        {
+          "name": "Haven",
+          "team1Score": 9,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "26171",
+          "playerName": "Demon1",
+          "teamId": "1034",
+          "mapKills": [
+            15,
+            15
+          ],
+          "rating": 1.06,
+          "acs": 178,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "2462",
+          "playerName": "keznit",
+          "teamId": "1034",
+          "mapKills": [
+            12,
+            17
+          ],
+          "rating": 0.83,
+          "acs": 209,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "1129",
+          "playerName": "Rossy",
+          "teamId": "1034",
+          "mapKills": [
+            8,
+            12
+          ],
+          "rating": 0.76,
+          "acs": 143,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8286",
+          "playerName": "GLYPH",
+          "teamId": "1034",
+          "mapKills": [
+            11,
+            15
+          ],
+          "rating": 0.88,
+          "acs": 181,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41798",
+          "playerName": "nightz",
+          "teamId": "1034",
+          "mapKills": [
+            10,
+            15
+          ],
+          "rating": 0.8,
+          "acs": 175,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2172",
+          "playerName": "brawk",
+          "teamId": "427",
+          "mapKills": [
+            17,
+            22
+          ],
+          "rating": 1.43,
+          "acs": 268,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11225",
+          "playerName": "Ethan",
+          "teamId": "427",
+          "mapKills": [
+            19,
+            13
+          ],
+          "rating": 1.04,
+          "acs": 232,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11494",
+          "playerName": "keiko",
+          "teamId": "427",
+          "mapKills": [
+            18,
+            18
+          ],
+          "rating": 1.24,
+          "acs": 225,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "11118",
+          "playerName": "skuba",
+          "teamId": "427",
+          "mapKills": [
+            13,
+            12
+          ],
+          "rating": 1.14,
+          "acs": 175,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "5132",
+          "playerName": "mada",
+          "teamId": "427",
+          "mapKills": [
+            14,
+            13
+          ],
+          "rating": 0.85,
+          "acs": 176,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113832",
+      "vlrUrl": "https://www.vlr.gg/706374/100-thieves-vs-cloud9-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786136400,
+      "team1Id": "120",
+      "team2Id": "188",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 15
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 11,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "601",
+          "playerName": "Asuna",
+          "teamId": "120",
+          "mapKills": [
+            25,
+            17
+          ],
+          "rating": 1.25,
+          "acs": 224,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "4147",
+          "playerName": "Cryocells",
+          "teamId": "120",
+          "mapKills": [
+            21,
+            15
+          ],
+          "rating": 0.92,
+          "acs": 200,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29893",
+          "playerName": "Timotino",
+          "teamId": "120",
+          "mapKills": [
+            20,
+            14
+          ],
+          "rating": 0.91,
+          "acs": 205,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3880",
+          "playerName": "bang",
+          "teamId": "120",
+          "mapKills": [
+            18,
+            8
+          ],
+          "rating": 0.78,
+          "acs": 141,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "20140",
+          "playerName": "vora",
+          "teamId": "120",
+          "mapKills": [
+            13,
+            17
+          ],
+          "rating": 0.93,
+          "acs": 163,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "44842",
+          "playerName": "Jackk",
+          "teamId": "188",
+          "mapKills": [
+            21,
+            8
+          ],
+          "rating": 0.96,
+          "acs": 161,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "10053",
+          "playerName": "FireBallOps",
+          "teamId": "188",
+          "mapKills": [
+            21,
+            20
+          ],
+          "rating": 1.1,
+          "acs": 217,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "18796",
+          "playerName": "OXY",
+          "teamId": "188",
+          "mapKills": [
+            19,
+            32
+          ],
+          "rating": 1.26,
+          "acs": 267,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "17433",
+          "playerName": "v1c",
+          "teamId": "188",
+          "mapKills": [
+            16,
+            8
+          ],
+          "rating": 0.88,
+          "acs": 147,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "729",
+          "playerName": "Zellsis",
+          "teamId": "188",
+          "mapKills": [
+            15,
+            21
+          ],
+          "rating": 0.92,
+          "acs": 198,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113833",
+      "vlrUrl": "https://www.vlr.gg/706375/g2-esports-vs-loud-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786147200,
+      "team1Id": "11058",
+      "team2Id": "6961",
+      "isComplete": true,
+      "team1Score": 0,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 15
+        },
+        {
+          "name": "Lotus",
+          "team1Score": 1,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "3885",
+          "playerName": "valyn",
+          "teamId": "11058",
+          "mapKills": [
+            26,
+            5
+          ],
+          "rating": 0.96,
+          "acs": 197,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "15500",
+          "playerName": "trent",
+          "teamId": "11058",
+          "mapKills": [
+            18,
+            8
+          ],
+          "rating": 0.99,
+          "acs": 175,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2170",
+          "playerName": "BABYBAY",
+          "teamId": "11058",
+          "mapKills": [
+            20,
+            8
+          ],
+          "rating": 0.81,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3993",
+          "playerName": "jawgemo",
+          "teamId": "11058",
+          "mapKills": [
+            15,
+            8
+          ],
+          "rating": 0.67,
+          "acs": 178,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "7873",
+          "playerName": "leaf",
+          "teamId": "11058",
+          "mapKills": [
+            14,
+            2
+          ],
+          "rating": 0.47,
+          "acs": 116,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "28716",
+          "playerName": "lukxo",
+          "teamId": "6961",
+          "mapKills": [
+            31,
+            14
+          ],
+          "rating": 1.5,
+          "acs": 294,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "10557",
+          "playerName": "Darker",
+          "teamId": "6961",
+          "mapKills": [
+            19,
+            13
+          ],
+          "rating": 1.14,
+          "acs": 196,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10885",
+          "playerName": "DaviH",
+          "teamId": "6961",
+          "mapKills": [
+            18,
+            10
+          ],
+          "rating": 1.19,
+          "acs": 209,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "29242",
+          "playerName": "erde",
+          "teamId": "6961",
+          "mapKills": [
+            16,
+            11
+          ],
+          "rating": 1.09,
+          "acs": 185,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41224",
+          "playerName": "tkzin",
+          "teamId": "6961",
+          "mapKills": [
+            19,
+            18
+          ],
+          "rating": 1.08,
+          "acs": 242,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113834",
+      "vlrUrl": "https://www.vlr.gg/706376/kr-esports-vs-sentinels-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786222800,
+      "team1Id": "2",
+      "team2Id": "2355",
+      "isComplete": true,
+      "team1Score": 1,
+      "team2Score": 2,
+      "maps": [
+        {
+          "name": "Summit",
+          "team1Score": 13,
+          "team2Score": 6
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 6,
+          "team2Score": 13
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 7,
+          "team2Score": 13
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "8419",
+          "playerName": "Reduxx",
+          "teamId": "2",
+          "mapKills": [
+            22,
+            16,
+            11
+          ],
+          "rating": 1.21,
+          "acs": 235,
+          "k4": 3,
+          "k5": 0
+        },
+        {
+          "playerId": "5395",
+          "playerName": "cortezia",
+          "teamId": "2",
+          "mapKills": [
+            13,
+            13,
+            20
+          ],
+          "rating": 1.16,
+          "acs": 219,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1265",
+          "playerName": "johnqt",
+          "teamId": "2",
+          "mapKills": [
+            9,
+            9,
+            10
+          ],
+          "rating": 0.87,
+          "acs": 139,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4581",
+          "playerName": "JonahP",
+          "teamId": "2",
+          "mapKills": [
+            13,
+            7,
+            12
+          ],
+          "rating": 0.92,
+          "acs": 170,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "34057",
+          "playerName": "Jerrwin",
+          "teamId": "2",
+          "mapKills": [
+            12,
+            8,
+            7
+          ],
+          "rating": 0.56,
+          "acs": 144,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8447",
+          "playerName": "Less",
+          "teamId": "2355",
+          "mapKills": [
+            13,
+            18,
+            16
+          ],
+          "rating": 1.41,
+          "acs": 224,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "8673",
+          "playerName": "heat",
+          "teamId": "2355",
+          "mapKills": [
+            12,
+            18,
+            13
+          ],
+          "rating": 1.11,
+          "acs": 191,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "727",
+          "playerName": "saadhak",
+          "teamId": "2355",
+          "mapKills": [
+            10,
+            14,
+            8
+          ],
+          "rating": 0.94,
+          "acs": 183,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41135",
+          "playerName": "Dantedeu5",
+          "teamId": "2355",
+          "mapKills": [
+            11,
+            10,
+            19
+          ],
+          "rating": 0.82,
+          "acs": 194,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "939",
+          "playerName": "mwzera",
+          "teamId": "2355",
+          "mapKills": [
+            7,
+            13,
+            12
+          ],
+          "rating": 0.86,
+          "acs": 167,
+          "k4": 1,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113835",
+      "vlrUrl": "https://www.vlr.gg/706377/leviat-n-vs-mibr-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786233600,
+      "team1Id": "2359",
+      "team2Id": "7386",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Split",
+          "team1Score": 13,
+          "team2Score": 10
+        },
+        {
+          "name": "Sunset",
+          "team1Score": 13,
+          "team2Score": 8
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "8549",
+          "playerName": "kiNgg",
+          "teamId": "2359",
+          "mapKills": [
+            19,
+            5
+          ],
+          "rating": 1.09,
+          "acs": 164,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29243",
+          "playerName": "Neon",
+          "teamId": "2359",
+          "mapKills": [
+            17,
+            17
+          ],
+          "rating": 1.25,
+          "acs": 202,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21659",
+          "playerName": "Sato",
+          "teamId": "2359",
+          "mapKills": [
+            14,
+            20
+          ],
+          "rating": 1.32,
+          "acs": 222,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21251",
+          "playerName": "blowz",
+          "teamId": "2359",
+          "mapKills": [
+            14,
+            16
+          ],
+          "rating": 1.25,
+          "acs": 188,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21661",
+          "playerName": "spike",
+          "teamId": "2359",
+          "mapKills": [
+            15,
+            16
+          ],
+          "rating": 0.94,
+          "acs": 209,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8480",
+          "playerName": "aspas",
+          "teamId": "7386",
+          "mapKills": [
+            20,
+            14
+          ],
+          "rating": 1.1,
+          "acs": 213,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "4004",
+          "playerName": "zekken",
+          "teamId": "7386",
+          "mapKills": [
+            15,
+            12
+          ],
+          "rating": 1.0,
+          "acs": 204,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "21668",
+          "playerName": "Verno",
+          "teamId": "7386",
+          "mapKills": [
+            14,
+            11
+          ],
+          "rating": 0.73,
+          "acs": 157,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "7603",
+          "playerName": "Mazino",
+          "teamId": "7386",
+          "mapKills": [
+            9,
+            14
+          ],
+          "rating": 0.77,
+          "acs": 162,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "1818",
+          "playerName": "tex",
+          "teamId": "7386",
+          "mapKills": [
+            8,
+            12
+          ],
+          "rating": 0.66,
+          "acs": 138,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113836",
+      "vlrUrl": "https://www.vlr.gg/706378/evil-geniuses-vs-nrg-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786309200,
+      "team1Id": "1034",
+      "team2Id": "5248",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Lotus",
+          "team1Score": 13,
+          "team2Score": 1
+        },
+        {
+          "name": "Breeze",
+          "team1Score": 13,
+          "team2Score": 7
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "11494",
+          "playerName": "keiko",
+          "teamId": "1034",
+          "mapKills": [
+            19,
+            16
+          ],
+          "rating": 1.56,
+          "acs": 266,
+          "k4": 1,
+          "k5": 1
+        },
+        {
+          "playerId": "5132",
+          "playerName": "mada",
+          "teamId": "1034",
+          "mapKills": [
+            17,
+            13
+          ],
+          "rating": 1.49,
+          "acs": 257,
+          "k4": 1,
+          "k5": 0
+        },
+        {
+          "playerId": "11118",
+          "playerName": "skuba",
+          "teamId": "1034",
+          "mapKills": [
+            13,
+            15
+          ],
+          "rating": 1.19,
+          "acs": 220,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2172",
+          "playerName": "brawk",
+          "teamId": "1034",
+          "mapKills": [
+            11,
+            15
+          ],
+          "rating": 1.25,
+          "acs": 229,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "11225",
+          "playerName": "Ethan",
+          "teamId": "1034",
+          "mapKills": [
+            8,
+            13
+          ],
+          "rating": 0.93,
+          "acs": 160,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "14048",
+          "playerName": "zerona",
+          "teamId": "5248",
+          "mapKills": [
+            9,
+            16
+          ],
+          "rating": 0.86,
+          "acs": 218,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "8873",
+          "playerName": "dgzin",
+          "teamId": "5248",
+          "mapKills": [
+            6,
+            15
+          ],
+          "rating": 0.62,
+          "acs": 181,
+          "k4": 2,
+          "k5": 0
+        },
+        {
+          "playerId": "34400",
+          "playerName": "bao",
+          "teamId": "5248",
+          "mapKills": [
+            7,
+            12
+          ],
+          "rating": 0.7,
+          "acs": 167,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "2164",
+          "playerName": "Paincakes",
+          "teamId": "5248",
+          "mapKills": [
+            8,
+            6
+          ],
+          "rating": 0.42,
+          "acs": 120,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "826",
+          "playerName": "supamen",
+          "teamId": "5248",
+          "mapKills": [
+            5,
+            18
+          ],
+          "rating": 0.79,
+          "acs": 180,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    },
+    {
+      "id": "113837",
+      "vlrUrl": "https://www.vlr.gg/706379/loud-vs-100-thieves-vct-2026-americas-stage-2-w4",
+      "gameweek": 4,
+      "scheduledAt": 1786320000,
+      "team1Id": "120",
+      "team2Id": "6961",
+      "isComplete": true,
+      "team1Score": 2,
+      "team2Score": 0,
+      "maps": [
+        {
+          "name": "Summit",
+          "team1Score": 13,
+          "team2Score": 8
+        },
+        {
+          "name": "Haven",
+          "team1Score": 13,
+          "team2Score": 10
+        }
+      ],
+      "playerStats": [
+        {
+          "playerId": "601",
+          "playerName": "Asuna",
+          "teamId": "120",
+          "mapKills": [
+            27,
+            6
+          ],
+          "rating": 1.14,
+          "acs": 247,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "3880",
+          "playerName": "bang",
+          "teamId": "120",
+          "mapKills": [
+            18,
+            25
+          ],
+          "rating": 1.46,
+          "acs": 253,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "20140",
+          "playerName": "vora",
+          "teamId": "120",
+          "mapKills": [
+            14,
+            19
+          ],
+          "rating": 1.18,
+          "acs": 201,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29893",
+          "playerName": "Timotino",
+          "teamId": "120",
+          "mapKills": [
+            13,
+            17
+          ],
+          "rating": 0.89,
+          "acs": 187,
+          "k4": 0,
+          "k5": 1
+        },
+        {
+          "playerId": "4147",
+          "playerName": "Cryocells",
+          "teamId": "120",
+          "mapKills": [
+            10,
+            15
+          ],
+          "rating": 1.0,
+          "acs": 155,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10557",
+          "playerName": "Darker",
+          "teamId": "6961",
+          "mapKills": [
+            20,
+            12
+          ],
+          "rating": 1.0,
+          "acs": 195,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "29242",
+          "playerName": "erde",
+          "teamId": "6961",
+          "mapKills": [
+            13,
+            13
+          ],
+          "rating": 0.85,
+          "acs": 172,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "28716",
+          "playerName": "lukxo",
+          "teamId": "6961",
+          "mapKills": [
+            14,
+            18
+          ],
+          "rating": 0.93,
+          "acs": 194,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "10885",
+          "playerName": "DaviH",
+          "teamId": "6961",
+          "mapKills": [
+            7,
+            12
+          ],
+          "rating": 0.73,
+          "acs": 153,
+          "k4": 0,
+          "k5": 0
+        },
+        {
+          "playerId": "41224",
+          "playerName": "tkzin",
+          "teamId": "6961",
+          "mapKills": [
+            14,
+            17
+          ],
+          "rating": 0.77,
+          "acs": 203,
+          "k4": 0,
+          "k5": 0
+        }
+      ]
+    }
+  ]
+}
