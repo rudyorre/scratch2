@@ -6,6 +6,7 @@ import type {
   ManagerRosterView,
   MatchView,
   RosterSlotInput,
+  SyncEventReport,
 } from './types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -69,6 +70,12 @@ export const api = {
     request<{ match: MatchView; event: EventState; leaderboard: LeaderboardEntry[] }>('/api/admin/sync-vlr', {
       method: 'POST',
       body: JSON.stringify({ vlrUrl, gameweek }),
+    }),
+
+  syncEvent: (eventId = '') =>
+    request<{ report: SyncEventReport; event: EventState; leaderboard: LeaderboardEntry[] }>('/api/admin/sync-event', {
+      method: 'POST',
+      body: JSON.stringify({ eventId }),
     }),
 
   rescore: () =>

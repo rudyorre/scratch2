@@ -34,8 +34,8 @@ func TestAPI_JoinSaveRosterAndLeaderboard(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &boot); err != nil {
 		t.Fatalf("decode bootstrap: %v", err)
 	}
-	if len(boot.Players) != 60 || boot.Event.Region != "Americas" {
-		t.Fatalf("unexpected bootstrap: players=%d region=%s", len(boot.Players), boot.Event.Region)
+	if len(boot.Players) < 50 || boot.Event.Region != "Americas" || boot.Event.VLREventID != "3178" {
+		t.Fatalf("unexpected bootstrap: players=%d region=%s event=%s", len(boot.Players), boot.Event.Region, boot.Event.VLREventID)
 	}
 
 	// 2. Join without SSO (handle only)

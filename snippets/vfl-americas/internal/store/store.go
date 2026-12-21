@@ -33,6 +33,7 @@ type Store struct {
 }
 
 type EventState struct {
+	VLREventID      string             `json:"vlrEventId"`
 	EventName       string             `json:"eventName"`
 	Region          string             `json:"region"`
 	CurrentGameweek int                `json:"currentGameweek"`
@@ -42,7 +43,18 @@ type EventState struct {
 	ManagerCount    int                `json:"managerCount"`
 	ValidSquadCount int                `json:"validSquadCount"`
 	LeagueReady     bool               `json:"leagueReady"`
+	LastSyncedAt    int64              `json:"lastSyncedAt"`
 	UpdatedAt       int64              `json:"updatedAt"`
+}
+
+type SyncEventReport struct {
+	VLREventID    string `json:"vlrEventId"`
+	EventName     string `json:"eventName"`
+	TeamsSynced   int    `json:"teamsSynced"`
+	PlayersSynced int    `json:"playersSynced"`
+	MatchesSynced int    `json:"matchesSynced"`
+	MatchesScored int    `json:"matchesScored"`
+	SyncedAt      int64  `json:"syncedAt"`
 }
 
 type Team struct {
@@ -65,20 +77,24 @@ type PlayerMatchScore struct {
 }
 
 type PlayerView struct {
-	ID             string                  `json:"id"`
-	Name           string                  `json:"name"`
-	TeamID         string                  `json:"teamId"`
-	TeamName       string                  `json:"teamName"`
-	TeamShort      string                  `json:"teamShort"`
-	Role           string                  `json:"role"`
-	Price          float64                 `json:"price"`
-	CurrentGWPoints int                    `json:"currentGwPoints"`
-	TotalPoints    int                     `json:"totalPoints"`
-	KillPoints     int                     `json:"killPoints"`
-	MapPoints      int                     `json:"mapPoints"`
-	BonusPoints    int                     `json:"bonusPoints"`
-	Analytics      scoring.PlayerAnalytics `json:"analytics"`
-	History        []PlayerMatchScore      `json:"history"`
+	ID              string                  `json:"id"`
+	Name            string                  `json:"name"`
+	TeamID          string                  `json:"teamId"`
+	TeamName        string                  `json:"teamName"`
+	TeamShort       string                  `json:"teamShort"`
+	Role            string                  `json:"role"`
+	Price           float64                 `json:"price"`
+	RecentRating    float64                 `json:"recentRating"`
+	RecentACS       float64                 `json:"recentAcs"`
+	RecentKPR       float64                 `json:"recentKpr"`
+	TopAgents       []string                `json:"topAgents"`
+	CurrentGWPoints int                     `json:"currentGwPoints"`
+	TotalPoints     int                     `json:"totalPoints"`
+	KillPoints      int                     `json:"killPoints"`
+	MapPoints       int                     `json:"mapPoints"`
+	BonusPoints     int                     `json:"bonusPoints"`
+	Analytics       scoring.PlayerAnalytics `json:"analytics"`
+	History         []PlayerMatchScore      `json:"history"`
 }
 
 type MatchView struct {
@@ -86,6 +102,7 @@ type MatchView struct {
 	VLRURL      string                   `json:"vlrUrl"`
 	Gameweek    int                      `json:"gameweek"`
 	ScheduledAt int64                    `json:"scheduledAt"`
+	SeriesLabel string                   `json:"seriesLabel"`
 	Team1       Team                     `json:"team1"`
 	Team2       Team                     `json:"team2"`
 	Team1Score  int                      `json:"team1Score"`
@@ -161,12 +178,14 @@ type LeaderboardEntry struct {
 const schemaSQL = `
 CREATE TABLE IF NOT EXISTS event_state (
 	id INTEGER PRIMARY KEY CHECK (id = 1),
+	vlr_event_id TEXT NOT NULL DEFAULT '3178',
 	event_name TEXT NOT NULL,
 	region TEXT NOT NULL,
 	current_gameweek INTEGER NOT NULL,
 	total_gameweeks INTEGER NOT NULL,
 	is_locked INTEGER NOT NULL DEFAULT 0,
 	rules_json TEXT NOT NULL,
+	last_synced_at INTEGER NOT NULL DEFAULT 0,
 	updated_at INTEGER NOT NULL
 );
 
@@ -181,7 +200,11 @@ CREATE TABLE IF NOT EXISTS vct_players (
 	name TEXT NOT NULL,
 	team_id TEXT NOT NULL REFERENCES vct_teams(id),
 	role TEXT NOT NULL,
-	price REAL NOT NULL
+	price REAL NOT NULL,
+	recent_rating REAL NOT NULL DEFAULT 1.0,
+	recent_acs REAL NOT NULL DEFAULT 195.0,
+	recent_kpr REAL NOT NULL DEFAULT 0.68,
+	top_agents_json TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS matches (
@@ -189,8 +212,11 @@ CREATE TABLE IF NOT EXISTS matches (
 	vlr_url TEXT NOT NULL,
 	gameweek INTEGER NOT NULL,
 	scheduled_at INTEGER NOT NULL,
-	team1_id TEXT NOT NULL REFERENCES vct_teams(id),
-	team2_id TEXT NOT NULL REFERENCES vct_teams(id),
+	series_label TEXT NOT NULL DEFAULT '',
+	team1_id TEXT NOT NULL DEFAULT '',
+	team2_id TEXT NOT NULL DEFAULT '',
+	team1_name TEXT NOT NULL DEFAULT 'TBD',
+	team2_name TEXT NOT NULL DEFAULT 'TBD',
 	team1_score INTEGER NOT NULL DEFAULT 0,
 	team2_score INTEGER NOT NULL DEFAULT 0,
 	is_complete INTEGER NOT NULL DEFAULT 0,
@@ -305,9 +331,9 @@ func (s *Store) ensureSeeded(ctx context.Context) error {
 		return nil
 	}
 
-	ds, err := seed.LoadAmericas2026()
+	ds, err := seed.LoadAmericas2027Kickoff()
 	if err != nil {
-		return fmt.Errorf("load americas seed: %w", err)
+		return fmt.Errorf("load americas 2027 seed: %w", err)
 	}
 
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -320,16 +346,18 @@ func (s *Store) ensureSeeded(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	totalGWs := len(ds.Gameweeks)
-	if totalGWs == 0 {
-		totalGWs = 4
+	totalGWs := 4
+	for _, m := range ds.Matches {
+		if m.Gameweek > totalGWs {
+			totalGWs = m.Gameweek
+		}
 	}
 	now := time.Now().Unix()
 
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO event_state (id, event_name, region, current_gameweek, total_gameweeks, is_locked, rules_json, updated_at)
-		VALUES (1, ?, ?, 1, ?, 0, ?, ?)
-	`, ds.EventName, ds.Region, totalGWs, string(rulesJSON), now); err != nil {
+		INSERT INTO event_state (id, vlr_event_id, event_name, region, current_gameweek, total_gameweeks, is_locked, rules_json, last_synced_at, updated_at)
+		VALUES (1, ?, ?, ?, 1, ?, 0, ?, ?, ?)
+	`, ds.VLREventID, ds.EventName, ds.Region, totalGWs, string(rulesJSON), now, now); err != nil {
 		return err
 	}
 
@@ -342,7 +370,14 @@ func (s *Store) ensureSeeded(ctx context.Context) error {
 	teamPlayers := map[string][]string{}
 	rostered := map[string]bool{}
 	for _, p := range ds.Players {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO vct_players (id, name, team_id, role, price) VALUES (?, ?, ?, ?, ?)`, p.ID, p.Name, p.TeamID, p.Role, p.Price); err != nil {
+		agJSON, _ := json.Marshal(p.TopAgents)
+		if len(p.TopAgents) == 0 {
+			agJSON = []byte("[]")
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO vct_players (id, name, team_id, role, price, recent_rating, recent_acs, recent_kpr, top_agents_json)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		`, p.ID, p.Name, p.TeamID, p.Role, p.Price, p.RecentRating, p.RecentACS, p.RecentKPR, string(agJSON)); err != nil {
 			return err
 		}
 		teamPlayers[p.TeamID] = append(teamPlayers[p.TeamID], p.ID)
@@ -371,30 +406,42 @@ func upsertAndScoreMatchTx(ctx context.Context, tx *sql.Tx, m seed.Match, teamPl
 	if m.IsComplete {
 		isComplete = 1
 	}
+	t1Name := m.Team1Name
+	if t1Name == "" {
+		t1Name = "TBD"
+	}
+	t2Name := m.Team2Name
+	if t2Name == "" {
+		t2Name = "TBD"
+	}
 
 	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO matches (id, vlr_url, gameweek, scheduled_at, team1_id, team2_id, team1_score, team2_score, is_complete, maps_json, raw_stats_json)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO matches (id, vlr_url, gameweek, scheduled_at, series_label, team1_id, team2_id, team1_name, team2_name, team1_score, team2_score, is_complete, maps_json, raw_stats_json)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			vlr_url=excluded.vlr_url,
 			gameweek=excluded.gameweek,
 			scheduled_at=excluded.scheduled_at,
+			series_label=CASE WHEN excluded.series_label != '' THEN excluded.series_label ELSE matches.series_label END,
 			team1_id=excluded.team1_id,
 			team2_id=excluded.team2_id,
+			team1_name=excluded.team1_name,
+			team2_name=excluded.team2_name,
 			team1_score=excluded.team1_score,
 			team2_score=excluded.team2_score,
 			is_complete=excluded.is_complete,
-			maps_json=excluded.maps_json,
-			raw_stats_json=excluded.raw_stats_json
-	`, m.ID, m.VLRURL, m.Gameweek, m.ScheduledAt, m.Team1ID, m.Team2ID, m.Team1Score, m.Team2Score, isComplete, string(mapsJSON), string(statsJSON)); err != nil {
+			maps_json=CASE WHEN excluded.maps_json != '[]' AND excluded.maps_json != 'null' THEN excluded.maps_json ELSE matches.maps_json END,
+			raw_stats_json=CASE WHEN excluded.raw_stats_json != '[]' AND excluded.raw_stats_json != 'null' THEN excluded.raw_stats_json ELSE matches.raw_stats_json END
+	`, m.ID, m.VLRURL, m.Gameweek, m.ScheduledAt, m.SeriesLabel, m.Team1ID, m.Team2ID, t1Name, t2Name, m.Team1Score, m.Team2Score, isComplete, string(mapsJSON), string(statsJSON)); err != nil {
 		return err
+	}
+
+	if !m.IsComplete || len(m.PlayerStats) == 0 {
+		return nil
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM player_match_points WHERE match_id = ?`, m.ID); err != nil {
 		return err
-	}
-	if !m.IsComplete || len(m.PlayerStats) == 0 {
-		return nil
 	}
 
 	breakdowns := scoring.ScoreMatch(scoring.MatchInput{
@@ -404,7 +451,7 @@ func upsertAndScoreMatchTx(ctx context.Context, tx *sql.Tx, m seed.Match, teamPl
 		PlayerStats: m.PlayerStats,
 	})
 
-	// Detect temporary stand-ins per team (e.g. Marved for johnqt, eeiu for C0M) and attribute cleanly.
+	// Detect temporary stand-ins per team and attribute cleanly to missing rostered starters.
 	playedByTeam := map[string]map[string]bool{}
 	nameByPlayer := map[string]string{}
 	for _, ps := range m.PlayerStats {
@@ -417,6 +464,9 @@ func upsertAndScoreMatchTx(ctx context.Context, tx *sql.Tx, m seed.Match, teamPl
 
 	missingRostered := map[string][]string{}
 	for _, tid := range []string{m.Team1ID, m.Team2ID} {
+		if tid == "" {
+			continue
+		}
 		for _, pid := range teamPlayers[tid] {
 			if !playedByTeam[tid][pid] {
 				missingRostered[tid] = append(missingRostered[tid], pid)
@@ -433,7 +483,7 @@ func upsertAndScoreMatchTx(ctx context.Context, tx *sql.Tx, m seed.Match, teamPl
 				missingRostered[b.TeamID] = missingRostered[b.TeamID][1:]
 				standInName = nameByPlayer[b.PlayerID]
 			} else {
-				continue // skip unmapped sub with no missing rostered player
+				continue
 			}
 		}
 		if _, err := tx.ExecContext(ctx, `
@@ -454,14 +504,150 @@ func upsertAndScoreMatchTx(ctx context.Context, tx *sql.Tx, m seed.Match, teamPl
 	return nil
 }
 
+// SyncEventFromVLR live-scrapes participating teams, active rosters, recent VLR form, and match schedule
+// from VLR.gg, automatically scores any newly completed matches, and refreshes persisted leaderboard snapshots.
+func (s *Store) SyncEventFromVLR(ctx context.Context, eventID string) (*SyncEventReport, error) {
+	st, err := s.GetEventState(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(eventID) == "" {
+		eventID = st.VLREventID
+	}
+
+	snap, err := vlr.FetchEventSnapshot(ctx, nil, eventID)
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now().Unix()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+
+	for _, t := range snap.Teams {
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO vct_teams (id, name, short_name) VALUES (?, ?, ?)
+			ON CONFLICT(id) DO UPDATE SET name=excluded.name, short_name=excluded.short_name
+		`, t.ID, t.Name, t.ShortName); err != nil {
+			return nil, err
+		}
+	}
+
+	// Preserve existing prices for already-known players so mid-event syncs never break saved 50 VP budgets.
+	for _, p := range snap.Players {
+		agJSON, _ := json.Marshal(p.TopAgents)
+		if len(p.TopAgents) == 0 {
+			agJSON = []byte("[]")
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO vct_players (id, name, team_id, role, price, recent_rating, recent_acs, recent_kpr, top_agents_json)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT(id) DO UPDATE SET
+				name=excluded.name,
+				team_id=excluded.team_id,
+				role=excluded.role,
+				recent_rating=excluded.recent_rating,
+				recent_acs=excluded.recent_acs,
+				recent_kpr=excluded.recent_kpr,
+				top_agents_json=excluded.top_agents_json
+		`, p.ID, p.Name, p.TeamID, p.Role, p.Price, p.RecentRating, p.RecentACS, p.RecentKPR, string(agJSON)); err != nil {
+			return nil, err
+		}
+	}
+
+	// Identify matches already scored so we only scrape box scores for newly completed ones.
+	scoredSet := map[string]bool{}
+	scRows, err := tx.QueryContext(ctx, `SELECT DISTINCT match_id FROM player_match_points`)
+	if err != nil {
+		return nil, err
+	}
+	for scRows.Next() {
+		var mid string
+		if err := scRows.Scan(&mid); err == nil {
+			scoredSet[mid] = true
+		}
+	}
+	scRows.Close()
+
+	teamPlayers, rostered, err := loadTeamPlayersTx(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+
+	totalGWs := st.TotalGameweeks
+	var pendingToScore []vlr.EventMatch
+	for _, m := range snap.Matches {
+		if m.Gameweek > totalGWs {
+			totalGWs = m.Gameweek
+		}
+		sm := seed.Match{
+			ID:          m.ID,
+			VLRURL:      m.VLRURL,
+			Gameweek:    m.Gameweek,
+			ScheduledAt: m.ScheduledAt,
+			SeriesLabel: m.SeriesLabel,
+			Team1ID:     m.Team1ID,
+			Team2ID:     m.Team2ID,
+			Team1Name:   m.Team1Name,
+			Team2Name:   m.Team2Name,
+			IsComplete:  m.IsComplete,
+			Team1Score:  m.Team1Score,
+			Team2Score:  m.Team2Score,
+		}
+		if err := upsertAndScoreMatchTx(ctx, tx, sm, teamPlayers, rostered); err != nil {
+			return nil, err
+		}
+		if m.IsComplete && !scoredSet[m.ID] && m.Team1ID != "" && m.Team2ID != "" {
+			pendingToScore = append(pendingToScore, m)
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE event_state SET vlr_event_id = ?, event_name = ?, total_gameweeks = ?, last_synced_at = ?, updated_at = ?
+		WHERE id = 1
+	`, snap.EventID, snap.EventName, totalGWs, now, now); err != nil {
+		return nil, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+
+	// Politely scrape & score any newly completed matches outside the write tx.
+	scoredNow := 0
+	for _, m := range pendingToScore {
+		select {
+		case <-ctx.Done():
+			break
+		case <-time.After(250 * time.Millisecond):
+		}
+		if _, err := s.SyncVLRMatch(ctx, m.VLRURL, m.Gameweek); err == nil {
+			scoredNow++
+		}
+	}
+
+	return &SyncEventReport{
+		VLREventID:    snap.EventID,
+		EventName:     snap.EventName,
+		TeamsSynced:   len(snap.Teams),
+		PlayersSynced: len(snap.Players),
+		MatchesSynced: len(snap.Matches),
+		MatchesScored: scoredNow,
+		SyncedAt:      now,
+	}, nil
+}
+
 func (s *Store) GetEventState(ctx context.Context) (*EventState, error) {
 	var st EventState
 	var isLocked int
 	var rulesJSON string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT event_name, region, current_gameweek, total_gameweeks, is_locked, rules_json, updated_at
+		SELECT vlr_event_id, event_name, region, current_gameweek, total_gameweeks, is_locked, rules_json, last_synced_at, updated_at
 		FROM event_state WHERE id = 1
-	`).Scan(&st.EventName, &st.Region, &st.CurrentGameweek, &st.TotalGameweeks, &isLocked, &rulesJSON, &st.UpdatedAt)
+	`).Scan(&st.VLREventID, &st.EventName, &st.Region, &st.CurrentGameweek, &st.TotalGameweeks, &isLocked, &rulesJSON, &st.LastSyncedAt, &st.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -508,10 +694,11 @@ func (s *Store) ListPlayers(ctx context.Context) ([]PlayerView, error) {
 	}
 
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT p.id, p.name, p.team_id, t.name, t.short_name, p.role, p.price
+		SELECT p.id, p.name, p.team_id, t.name, t.short_name, p.role, p.price,
+		       p.recent_rating, p.recent_acs, p.recent_kpr, p.top_agents_json
 		FROM vct_players p
 		JOIN vct_teams t ON t.id = p.team_id
-		ORDER BY p.price DESC, p.name ASC
+		ORDER BY p.price DESC, p.recent_rating DESC, p.name ASC
 	`)
 	if err != nil {
 		return nil, err
@@ -522,8 +709,13 @@ func (s *Store) ListPlayers(ctx context.Context) ([]PlayerView, error) {
 	byID := map[string]int{}
 	for rows.Next() {
 		var p PlayerView
-		if err := rows.Scan(&p.ID, &p.Name, &p.TeamID, &p.TeamName, &p.TeamShort, &p.Role, &p.Price); err != nil {
+		var agJSON string
+		if err := rows.Scan(&p.ID, &p.Name, &p.TeamID, &p.TeamName, &p.TeamShort, &p.Role, &p.Price, &p.RecentRating, &p.RecentACS, &p.RecentKPR, &agJSON); err != nil {
 			return nil, err
+		}
+		_ = json.Unmarshal([]byte(agJSON), &p.TopAgents)
+		if p.TopAgents == nil {
+			p.TopAgents = []string{}
 		}
 		p.History = []PlayerMatchScore{}
 		byID[p.ID] = len(players)
@@ -533,16 +725,15 @@ func (s *Store) ListPlayers(ctx context.Context) ([]PlayerView, error) {
 		return nil, err
 	}
 
-	// Load per-match points with opponent shortName.
 	mRows, err := s.db.QueryContext(ctx, `
 		SELECT pmp.match_id, pmp.player_id, pmp.gameweek,
-		       CASE WHEN m.team1_id = pmp.team_id THEN t2.short_name ELSE t1.short_name END AS opp,
+		       CASE WHEN m.team1_id = pmp.team_id THEN COALESCE(t2.short_name, m.team2_name) ELSE COALESCE(t1.short_name, m.team1_name) END AS opp,
 		       pmp.kill_points, pmp.map_points, pmp.bonus_points, pmp.total_points,
 		       pmp.rating, pmp.rating_rank, pmp.stand_in_name
 		FROM player_match_points pmp
 		JOIN matches m ON m.id = pmp.match_id
-		JOIN vct_teams t1 ON t1.id = m.team1_id
-		JOIN vct_teams t2 ON t2.id = m.team2_id
+		LEFT JOIN vct_teams t1 ON t1.id = m.team1_id
+		LEFT JOIN vct_teams t2 ON t2.id = m.team2_id
 		ORDER BY pmp.gameweek ASC, m.scheduled_at ASC
 	`)
 	if err != nil {
@@ -594,20 +785,20 @@ func (s *Store) ListPlayers(ctx context.Context) ([]PlayerView, error) {
 
 func (s *Store) ListMatches(ctx context.Context, gameweek int) ([]MatchView, error) {
 	query := `
-		SELECT m.id, m.vlr_url, m.gameweek, m.scheduled_at,
-		       t1.id, t1.name, t1.short_name,
-		       t2.id, t2.name, t2.short_name,
+		SELECT m.id, m.vlr_url, m.gameweek, m.scheduled_at, m.series_label,
+		       m.team1_id, COALESCE(t1.name, m.team1_name), COALESCE(t1.short_name, m.team1_name),
+		       m.team2_id, COALESCE(t2.name, m.team2_name), COALESCE(t2.short_name, m.team2_name),
 		       m.team1_score, m.team2_score, m.is_complete, m.maps_json
 		FROM matches m
-		JOIN vct_teams t1 ON t1.id = m.team1_id
-		JOIN vct_teams t2 ON t2.id = m.team2_id
+		LEFT JOIN vct_teams t1 ON t1.id = m.team1_id
+		LEFT JOIN vct_teams t2 ON t2.id = m.team2_id
 	`
 	var args []any
 	if gameweek > 0 {
 		query += ` WHERE m.gameweek = ?`
 		args = append(args, gameweek)
 	}
-	query += ` ORDER BY m.gameweek ASC, m.scheduled_at ASC`
+	query += ` ORDER BY m.gameweek ASC, m.scheduled_at ASC, m.id ASC`
 
 	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -622,7 +813,7 @@ func (s *Store) ListMatches(ctx context.Context, gameweek int) ([]MatchView, err
 		var isComp int
 		var mapsJSON string
 		if err := rows.Scan(
-			&mv.ID, &mv.VLRURL, &mv.Gameweek, &mv.ScheduledAt,
+			&mv.ID, &mv.VLRURL, &mv.Gameweek, &mv.ScheduledAt, &mv.SeriesLabel,
 			&mv.Team1.ID, &mv.Team1.Name, &mv.Team1.ShortName,
 			&mv.Team2.ID, &mv.Team2.Name, &mv.Team2.ShortName,
 			&mv.Team1Score, &mv.Team2Score, &isComp, &mapsJSON,
@@ -865,7 +1056,6 @@ func (s *Store) GetManagerRoster(ctx context.Context, handleOrID string, gamewee
 		return nil, err
 	}
 
-	// Load capped player GW points for this gameweek.
 	gwPts, err := s.loadPlayerGWPoints(ctx, gameweek, st.Rules.MaxGamesCountedPerGW)
 	if err != nil {
 		return nil, err
@@ -956,8 +1146,6 @@ func (s *Store) GetManagerRoster(ctx context.Context, handleOrID string, gamewee
 	}, nil
 }
 
-// GetLeaderboard returns the persisted rankings for either overall (gameweek=0 => current_gameweek)
-// or a specific gameweek.
 func (s *Store) GetLeaderboard(ctx context.Context, gameweek int) ([]LeaderboardEntry, int, error) {
 	st, err := s.GetEventState(ctx)
 	if err != nil {
@@ -999,7 +1187,7 @@ func (s *Store) GetLeaderboard(ctx context.Context, gameweek int) ([]Leaderboard
 		}
 		pos++
 		if gameweek > 0 {
-			e.Rank = pos // per-GW view ranks by GW points
+			e.Rank = pos
 		}
 		if e.PrevRank > 0 {
 			e.RankDelta = e.PrevRank - e.Rank
@@ -1010,7 +1198,6 @@ func (s *Store) GetLeaderboard(ctx context.Context, gameweek int) ([]Leaderboard
 	return entries, gw, rows.Err()
 }
 
-// SetLock locks or unlocks roster editing for the current gameweek.
 func (s *Store) SetLock(ctx context.Context, locked bool) (*EventState, error) {
 	v := 0
 	if locked {
@@ -1022,8 +1209,6 @@ func (s *Store) SetLock(ctx context.Context, locked bool) (*EventState, error) {
 	return s.GetEventState(ctx)
 }
 
-// AdvanceGameweek carries every manager's current roster forward into the next gameweek
-// as both their active roster and their transfer baseline (granting 3 fresh transfers).
 func (s *Store) AdvanceGameweek(ctx context.Context) (*EventState, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -1040,7 +1225,6 @@ func (s *Store) AdvanceGameweek(ctx context.Context) (*EventState, error) {
 		totalGWs = nextGW
 	}
 
-	// Copy every manager's curGW roster forward to nextGW (unless already present) and lock it in as baseline.
 	if _, err := tx.ExecContext(ctx, `
 		INSERT OR IGNORE INTO manager_rosters (manager_id, gameweek, player_id, slot_type, is_igl)
 		SELECT manager_id, ?, player_id, slot_type, is_igl
@@ -1096,7 +1280,6 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 	}
 	defer tx.Rollback()
 
-	// Resolve team1 & team2 strictly against VCT Americas teams (Americas-only guard!).
 	teams, err := loadTeamsTx(ctx, tx)
 	if err != nil {
 		return nil, err
@@ -1106,8 +1289,7 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 		return nil, err
 	}
 
-	resolveTeam := func(name, tag string, side string) string {
-		// 1. Match by player membership in our Americas roster
+	resolveTeam := func(name, tag string, side string) (string, string) {
 		counts := map[string]int{}
 		for _, ps := range scraped.PlayerStats {
 			if ps.TeamID != side {
@@ -1128,24 +1310,26 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 			}
 		}
 		if bestTID != "" {
-			return bestTID
-		}
-		// 2. Match by shortName or name
-		for _, t := range teams {
-			if strings.EqualFold(t.ShortName, tag) || strings.EqualFold(t.Name, name) {
-				return t.ID
+			for _, t := range teams {
+				if t.ID == bestTID {
+					return t.ID, t.Name
+				}
 			}
 		}
-		return ""
+		for _, t := range teams {
+			if strings.EqualFold(t.ShortName, tag) || strings.EqualFold(t.Name, name) {
+				return t.ID, t.Name
+			}
+		}
+		return "", ""
 	}
 
-	t1ID := resolveTeam(scraped.Team1Name, scraped.Team1Tag, "team1")
-	t2ID := resolveTeam(scraped.Team2Name, scraped.Team2Tag, "team2")
+	t1ID, t1Name := resolveTeam(scraped.Team1Name, scraped.Team1Tag, "team1")
+	t2ID, t2Name := resolveTeam(scraped.Team2Name, scraped.Team2Tag, "team2")
 	if t1ID == "" || t2ID == "" {
-		return nil, fmt.Errorf("match teams (%s vs %s) are not recognized VCT Americas teams (Americas-only league)", scraped.Team1Name, scraped.Team2Name)
+		return nil, fmt.Errorf("match teams (%s vs %s) are not in this VCT Americas event (Americas-only league)", scraped.Team1Name, scraped.Team2Name)
 	}
 
-	// Remap playerStats TeamID from "team1"/"team2" to actual VLR team IDs.
 	remapped := make([]scoring.PlayerMatchInput, len(scraped.PlayerStats))
 	for i, ps := range scraped.PlayerStats {
 		psCopy := ps
@@ -1157,7 +1341,6 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 		remapped[i] = psCopy
 	}
 
-	// Check if a match with this vlr_url already exists so we update it cleanly in place.
 	matchID := "vlr-" + scraped.VLRMatchID
 	var existingID string
 	if err := tx.QueryRowContext(ctx, `SELECT id FROM matches WHERE vlr_url = ? OR id = ? LIMIT 1`, scraped.VLRURL, matchID).Scan(&existingID); err == nil && existingID != "" {
@@ -1171,6 +1354,8 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 		ScheduledAt: time.Now().Unix(),
 		Team1ID:     t1ID,
 		Team2ID:     t2ID,
+		Team1Name:   t1Name,
+		Team2Name:   t2Name,
 		IsComplete:  true,
 		Team1Score:  scraped.Team1Score,
 		Team2Score:  scraped.Team2Score,
@@ -1205,7 +1390,6 @@ func (s *Store) IngestScrapedMatch(ctx context.Context, scraped *vlr.ScrapedMatc
 	return nil, ErrNotFound
 }
 
-// RecomputeAllScores re-runs our verified VFL scoring engine over all stored matches and refreshes leaderboard snapshots.
 func (s *Store) RecomputeAllScores(ctx context.Context) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -1219,7 +1403,7 @@ func (s *Store) RecomputeAllScores(ctx context.Context) error {
 	}
 
 	rows, err := tx.QueryContext(ctx, `
-		SELECT id, vlr_url, gameweek, scheduled_at, team1_id, team2_id, team1_score, team2_score, is_complete, maps_json, raw_stats_json
+		SELECT id, vlr_url, gameweek, scheduled_at, series_label, team1_id, team2_id, team1_name, team2_name, team1_score, team2_score, is_complete, maps_json, raw_stats_json
 		FROM matches
 	`)
 	if err != nil {
@@ -1230,7 +1414,7 @@ func (s *Store) RecomputeAllScores(ctx context.Context) error {
 		var m seed.Match
 		var isComp int
 		var mapsJSON, statsJSON string
-		if err := rows.Scan(&m.ID, &m.VLRURL, &m.Gameweek, &m.ScheduledAt, &m.Team1ID, &m.Team2ID, &m.Team1Score, &m.Team2Score, &isComp, &mapsJSON, &statsJSON); err != nil {
+		if err := rows.Scan(&m.ID, &m.VLRURL, &m.Gameweek, &m.ScheduledAt, &m.SeriesLabel, &m.Team1ID, &m.Team2ID, &m.Team1Name, &m.Team2Name, &m.Team1Score, &m.Team2Score, &isComp, &mapsJSON, &statsJSON); err != nil {
 			rows.Close()
 			return err
 		}
@@ -1347,7 +1531,6 @@ func loadTeamPlayersTx(ctx context.Context, tx *sql.Tx) (map[string][]string, ma
 	return tp, rostered, rows.Err()
 }
 
-// recomputeSnapshotsTx recalculates and persists leaderboard_snapshots for GW 1..current_gameweek.
 func recomputeSnapshotsTx(ctx context.Context, tx *sql.Tx) error {
 	var curGW int
 	var rulesJSON string
@@ -1359,7 +1542,6 @@ func recomputeSnapshotsTx(ctx context.Context, tx *sql.Tx) error {
 		return err
 	}
 
-	// Load all managers ordered by created_at for deterministic tiebreaks.
 	mRows, err := tx.QueryContext(ctx, `SELECT id, created_at FROM managers ORDER BY created_at ASC`)
 	if err != nil {
 		return err
@@ -1382,7 +1564,6 @@ func recomputeSnapshotsTx(ctx context.Context, tx *sql.Tx) error {
 		return err
 	}
 
-	// Load all player_match_points grouped by (gw, player_id).
 	pRows, err := tx.QueryContext(ctx, `SELECT gameweek, player_id, total_points FROM player_match_points WHERE gameweek <= ?`, curGW)
 	if err != nil {
 		return err
@@ -1410,7 +1591,6 @@ func recomputeSnapshotsTx(ctx context.Context, tx *sql.Tx) error {
 		}
 	}
 
-	// Load all manager rosters up to curGW.
 	rRows, err := tx.QueryContext(ctx, `SELECT manager_id, gameweek, player_id, slot_type, is_igl FROM manager_rosters WHERE gameweek <= ?`, curGW)
 	if err != nil {
 		return err
@@ -1473,7 +1653,6 @@ func recomputeSnapshotsTx(ctx context.Context, tx *sql.Tx) error {
 			})
 		}
 
-		// Rank managers with valid squads above empty squads, then totalPts DESC, gwPts DESC, createdAt ASC.
 		sort.Slice(rows, func(i, j int) bool {
 			if rows[i].hasSquad != rows[j].hasSquad {
 				return rows[i].hasSquad

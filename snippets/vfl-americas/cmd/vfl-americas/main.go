@@ -29,12 +29,14 @@ func main() {
 		switch os.Args[1] {
 		case "serve":
 			runServe(os.Args[2:])
+		case "sync-event":
+			runSyncEvent(os.Args[2:])
 		case "sync-vlr":
 			runSyncVLR(os.Args[2:])
 		case "rescore":
 			runRescore(os.Args[2:])
 		default:
-			fmt.Fprintf(os.Stderr, "usage: vfl-americas [serve|sync-vlr|rescore] [flags]\n")
+			fmt.Fprintf(os.Stderr, "usage: vfl-americas [serve|sync-event|sync-vlr|rescore] [flags]\n")
 			os.Exit(2)
 		}
 		return
@@ -50,6 +52,7 @@ func runServe(args []string) {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	addr := fs.String("addr", "127.0.0.1:8084", "HTTP listen address")
 	dbPath := fs.String("db", defaultDBPath(), "SQLite database path")
+	syncInterval := fs.Duration("sync-interval", 30*time.Minute, "Periodic live VLR.gg event sync interval (0 to disable)")
 	_ = fs.Parse(args)
 
 	st, err := store.Open(*dbPath)
@@ -62,16 +65,40 @@ func runServe(args []string) {
 		Addr:              *addr,
 		Handler:           api.New(st, ui.Handler()),
 		ReadHeaderTimeout: 10 * time.Second,
-		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      30 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		WriteTimeout:      90 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	// Background VLR.gg event poller keeps rosters, bracket matchups, and completed match scores fresh.
+	if *syncInterval > 0 {
+		go func() {
+			ticker := time.NewTicker(*syncInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					syncCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
+					rep, err := st.SyncEventFromVLR(syncCtx, "")
+					cancel()
+					if err != nil {
+						log.Printf("vlr auto-sync warn: %v", err)
+					} else {
+						log.Printf("vlr auto-sync ok: %s (%d teams, %d players, %d matches, %d newly scored)",
+							rep.EventName, rep.TeamsSynced, rep.PlayersSynced, rep.MatchesSynced, rep.MatchesScored)
+					}
+				}
+			}
+		}()
+	}
+
 	go func() {
-		log.Printf("vfl-americas listening on http://%s (db=%s)", *addr, *dbPath)
+		log.Printf("vfl-americas listening on http://%s (db=%s, vlr-sync=%s)", *addr, *dbPath, syncInterval.String())
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("listen: %v", err)
 		}
@@ -81,6 +108,27 @@ func runServe(args []string) {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdownCtx)
+}
+
+func runSyncEvent(args []string) {
+	fs := flag.NewFlagSet("sync-event", flag.ExitOnError)
+	dbPath := fs.String("db", defaultDBPath(), "SQLite database path")
+	_ = fs.Parse(args)
+	eventID := ""
+	if fs.NArg() > 0 {
+		eventID = fs.Arg(0)
+	}
+	st, err := store.Open(*dbPath)
+	if err != nil {
+		log.Fatalf("open store: %v", err)
+	}
+	defer st.Close()
+	rep, err := st.SyncEventFromVLR(context.Background(), eventID)
+	if err != nil {
+		log.Fatalf("sync event: %v", err)
+	}
+	fmt.Printf("Synced %s (vlr event %s): %d teams, %d active players, %d matches, %d newly scored\n",
+		rep.EventName, rep.VLREventID, rep.TeamsSynced, rep.PlayersSynced, rep.MatchesSynced, rep.MatchesScored)
 }
 
 func runSyncVLR(args []string) {

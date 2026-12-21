@@ -1,4 +1,4 @@
-const CACHE_NAME = 'valf-americas-v1';
+const CACHE_NAME = 'valf-americas-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -132,14 +132,14 @@ export function validateDraft(
   return { totalCost, filledCount, transfersUsed, errors, teamCounts };
 }
 
-// Auto-fills a legal <= 50 VP high-value Americas squad so new managers can jump in fast and tweak.
+// Auto-fills a legal <= 50 VP high-value Americas squad (uses Kickoff avg pts when live, else recent VLR form).
 export function autoFillSquad(players: PlayerView[], rules: EventRules): DraftSlot[] {
   const slots = emptyDraftSlots();
-  // Sort by value-efficiency + total points so auto-fill produces a genuinely strong legal roster.
-  const ranked = [...players].sort(
-    (a, b) =>
-      b.analytics.valueRating * 2 + b.analytics.avgPoints - (a.analytics.valueRating * 2 + a.analytics.avgPoints)
-  );
+  const scoreFor = (p: PlayerView) =>
+    p.analytics.avgPoints > 0
+      ? p.analytics.valueRating * 2 + p.analytics.avgPoints
+      : p.recentRating * 10 + p.recentKpr * 8 - p.price * 0.25;
+  const ranked = [...players].sort((a, b) => scoreFor(b) - scoreFor(a));
   const used = new Set<string>();
   const teamCnt = new Map<string, number>();
   let spent = 0;
@@ -173,14 +173,17 @@ export function autoFillSquad(players: PlayerView[], rules: EventRules): DraftSl
     }
   }
 
-  // Crown the highest-average-points starter as IGL.
+  // Crown the strongest starter as IGL.
   let bestIdx = 0;
-  let bestAvg = -Infinity;
+  let bestScore = -Infinity;
   slots.forEach((sl, idx) => {
     const p = players.find((x) => x.id === sl.playerId);
-    if (p && p.analytics.avgPoints > bestAvg) {
-      bestAvg = p.analytics.avgPoints;
-      bestIdx = idx;
+    if (p) {
+      const s = p.analytics.avgPoints > 0 ? p.analytics.avgPoints : p.recentRating;
+      if (s > bestScore) {
+        bestScore = s;
+        bestIdx = idx;
+      }
     }
   });
   if (slots[bestIdx]?.playerId) slots[bestIdx].isIgl = true;

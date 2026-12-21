@@ -1,0 +1,1390 @@
+{
+  "vlrEventId": "3178",
+  "eventName": "VCT 2027: Americas Kickoff",
+  "region": "Americas",
+  "settings": {
+    "maxPlayersInTeam": 6,
+    "maxBudget": 50,
+    "duelistCount": 1,
+    "initiatorCount": 1,
+    "controllerCount": 1,
+    "sentinelCount": 1,
+    "wildcardCount": 2,
+    "maxPlayersPerVctTeam": 2,
+    "iglPlayers": 1,
+    "transfersPerGameweek": 3,
+    "maxGamesCountedPerGameweek": 2,
+    "minLeagueManagers": 6
+  },
+  "teams": [
+    {
+      "id": "120",
+      "name": "100 Thieves",
+      "shortName": "100T"
+    },
+    {
+      "id": "15072",
+      "name": "2Game Esports",
+      "shortName": "2G"
+    },
+    {
+      "id": "367",
+      "name": "9z Globant",
+      "shortName": "9ZG"
+    },
+    {
+      "id": "11058",
+      "name": "G2 Esports",
+      "shortName": "G2"
+    },
+    {
+      "id": "2355",
+      "name": "KR\u00dc Esports",
+      "shortName": "KR\u00dc"
+    },
+    {
+      "id": "2359",
+      "name": "LEVIAT\u00c1N",
+      "shortName": "LEV"
+    },
+    {
+      "id": "6961",
+      "name": "LOUD",
+      "shortName": "LOUD"
+    },
+    {
+      "id": "7386",
+      "name": "MIBR",
+      "shortName": "MIBR"
+    },
+    {
+      "id": "1034",
+      "name": "NRG",
+      "shortName": "NRG"
+    },
+    {
+      "id": "2",
+      "name": "Sentinels",
+      "shortName": "SEN"
+    },
+    {
+      "id": "9353",
+      "name": "Shopify Rebellion Black",
+      "shortName": "SRB"
+    },
+    {
+      "id": "5038",
+      "name": "YFP",
+      "shortName": "YFP"
+    }
+  ],
+  "players": [
+    {
+      "id": "28716",
+      "name": "lukxo",
+      "teamId": "2359",
+      "role": "sentinel",
+      "price": 10.5,
+      "recentRating": 1.22,
+      "recentAcs": 244.0,
+      "recentKpr": 0.89,
+      "topAgents": [
+        "chamber",
+        "yoru",
+        "viper"
+      ]
+    },
+    {
+      "id": "18796",
+      "name": "OXY",
+      "teamId": "2",
+      "role": "duelist",
+      "price": 10.5,
+      "recentRating": 1.17,
+      "recentAcs": 261.0,
+      "recentKpr": 0.92,
+      "topAgents": [
+        "neon",
+        "raze",
+        "yoru"
+      ]
+    },
+    {
+      "id": "4147",
+      "name": "Cryocells",
+      "teamId": "120",
+      "role": "sentinel",
+      "price": 10.0,
+      "recentRating": 1.17,
+      "recentAcs": 221.0,
+      "recentKpr": 0.84,
+      "topAgents": [
+        "chamber",
+        "cypher"
+      ]
+    },
+    {
+      "id": "40858",
+      "name": "raised",
+      "teamId": "2355",
+      "role": "duelist",
+      "price": 10.0,
+      "recentRating": 1.09,
+      "recentAcs": 257.0,
+      "recentKpr": 0.89,
+      "topAgents": [
+        "neon",
+        "waylay"
+      ]
+    },
+    {
+      "id": "37354",
+      "name": "basic",
+      "teamId": "6961",
+      "role": "duelist",
+      "price": 9.5,
+      "recentRating": 1.18,
+      "recentAcs": 215.0,
+      "recentKpr": 0.77,
+      "topAgents": [
+        "phoenix",
+        "harbor",
+        "kayo"
+      ]
+    },
+    {
+      "id": "796",
+      "name": "eeiu",
+      "teamId": "1034",
+      "role": "initiator",
+      "price": 9.5,
+      "recentRating": 1.17,
+      "recentAcs": 222.0,
+      "recentKpr": 0.8,
+      "topAgents": [
+        "sova",
+        "skye"
+      ]
+    },
+    {
+      "id": "29242",
+      "name": "erde",
+      "teamId": "2359",
+      "role": "controller",
+      "price": 9.5,
+      "recentRating": 1.21,
+      "recentAcs": 224.0,
+      "recentKpr": 0.78,
+      "topAgents": [
+        "omen",
+        "sage"
+      ]
+    },
+    {
+      "id": "28400",
+      "name": "HYUNMIN",
+      "teamId": "11058",
+      "role": "duelist",
+      "price": 9.5,
+      "recentRating": 1.1,
+      "recentAcs": 236.5,
+      "recentKpr": 0.83,
+      "topAgents": [
+        "raze",
+        "jett",
+        "waylay"
+      ]
+    },
+    {
+      "id": "21659",
+      "name": "Sato",
+      "teamId": "11058",
+      "role": "duelist",
+      "price": 9.5,
+      "recentRating": 1.13,
+      "recentAcs": 224.0,
+      "recentKpr": 0.78,
+      "topAgents": [
+        "phoenix",
+        "omen",
+        "yoru"
+      ]
+    },
+    {
+      "id": "29893",
+      "name": "Timotino",
+      "teamId": "120",
+      "role": "duelist",
+      "price": 9.5,
+      "recentRating": 1.09,
+      "recentAcs": 238.0,
+      "recentKpr": 0.82,
+      "topAgents": [
+        "neon",
+        "jett"
+      ]
+    },
+    {
+      "id": "24553",
+      "name": "Boni",
+      "teamId": "9353",
+      "role": "duelist",
+      "price": 9.0,
+      "recentRating": 1.07,
+      "recentAcs": 247.0,
+      "recentKpr": 0.84,
+      "topAgents": [
+        "neon",
+        "waylay"
+      ]
+    },
+    {
+      "id": "1265",
+      "name": "johnqt",
+      "teamId": "2",
+      "role": "controller",
+      "price": 9.0,
+      "recentRating": 1.13,
+      "recentAcs": 200.0,
+      "recentKpr": 0.72,
+      "topAgents": [
+        "harbor",
+        "omen",
+        "phoenix"
+      ]
+    },
+    {
+      "id": "11494",
+      "name": "keiko",
+      "teamId": "2",
+      "role": "controller",
+      "price": 9.0,
+      "recentRating": 1.12,
+      "recentAcs": 205.0,
+      "recentKpr": 0.73,
+      "topAgents": [
+        "chamber",
+        "brimstone",
+        "omen"
+      ]
+    },
+    {
+      "id": "13860",
+      "name": "rubkkoide",
+      "teamId": "367",
+      "role": "sentinel",
+      "price": 9.0,
+      "recentRating": 1.22,
+      "recentAcs": 208.0,
+      "recentKpr": 0.75,
+      "topAgents": [
+        "cypher",
+        "chamber",
+        "sage"
+      ]
+    },
+    {
+      "id": "3424",
+      "name": "Siduzord",
+      "teamId": "367",
+      "role": "initiator",
+      "price": 9.0,
+      "recentRating": 1.24,
+      "recentAcs": 211.0,
+      "recentKpr": 0.74,
+      "topAgents": [
+        "fade",
+        "sova"
+      ]
+    },
+    {
+      "id": "24228",
+      "name": "Smoke",
+      "teamId": "9353",
+      "role": "sentinel",
+      "price": 9.0,
+      "recentRating": 1.17,
+      "recentAcs": 223.0,
+      "recentKpr": 0.81,
+      "topAgents": [
+        "yoru",
+        "vyse",
+        "chamber"
+      ]
+    },
+    {
+      "id": "41224",
+      "name": "tkzin",
+      "teamId": "6961",
+      "role": "duelist",
+      "price": 9.0,
+      "recentRating": 1.02,
+      "recentAcs": 229.0,
+      "recentKpr": 0.82,
+      "topAgents": [
+        "neon",
+        "waylay"
+      ]
+    },
+    {
+      "id": "15500",
+      "name": "trent",
+      "teamId": "11058",
+      "role": "initiator",
+      "price": 9.0,
+      "recentRating": 1.12,
+      "recentAcs": 202.0,
+      "recentKpr": 0.73,
+      "topAgents": [
+        "skye",
+        "sova",
+        "fade"
+      ]
+    },
+    {
+      "id": "601",
+      "name": "Asuna",
+      "teamId": "120",
+      "role": "duelist",
+      "price": 8.5,
+      "recentRating": 1.07,
+      "recentAcs": 203.0,
+      "recentKpr": 0.71,
+      "topAgents": [
+        "phoenix",
+        "omen",
+        "sage"
+      ]
+    },
+    {
+      "id": "2172",
+      "name": "brawk",
+      "teamId": "2",
+      "role": "initiator",
+      "price": 8.5,
+      "recentRating": 1.09,
+      "recentAcs": 207.0,
+      "recentKpr": 0.69,
+      "topAgents": [
+        "sova",
+        "fade",
+        "vyse"
+      ]
+    },
+    {
+      "id": "8549",
+      "name": "kiNgg",
+      "teamId": "11058",
+      "role": "controller",
+      "price": 8.5,
+      "recentRating": 1.12,
+      "recentAcs": 192.0,
+      "recentKpr": 0.68,
+      "topAgents": [
+        "viper",
+        "astra",
+        "omen"
+      ]
+    },
+    {
+      "id": "29243",
+      "name": "Neon",
+      "teamId": "2359",
+      "role": "sentinel",
+      "price": 8.5,
+      "recentRating": 1.09,
+      "recentAcs": 193.0,
+      "recentKpr": 0.72,
+      "topAgents": [
+        "chamber",
+        "omen",
+        "jett"
+      ]
+    },
+    {
+      "id": "24007",
+      "name": "Shyy",
+      "teamId": "2355",
+      "role": "sentinel",
+      "price": 8.5,
+      "recentRating": 1.07,
+      "recentAcs": 200.0,
+      "recentKpr": 0.71,
+      "topAgents": [
+        "cypher",
+        "viper",
+        "chamber"
+      ]
+    },
+    {
+      "id": "3828",
+      "name": "Tacolilla",
+      "teamId": "367",
+      "role": "duelist",
+      "price": 8.5,
+      "recentRating": 1.04,
+      "recentAcs": 217.0,
+      "recentKpr": 0.8,
+      "topAgents": [
+        "neon",
+        "waylay",
+        "raze"
+      ]
+    },
+    {
+      "id": "20240",
+      "name": "xenom",
+      "teamId": "15072",
+      "role": "controller",
+      "price": 8.5,
+      "recentRating": 1.16,
+      "recentAcs": 214.0,
+      "recentKpr": 0.75,
+      "topAgents": [
+        "viper",
+        "omen"
+      ]
+    },
+    {
+      "id": "8082",
+      "name": "zander",
+      "teamId": "9353",
+      "role": "controller",
+      "price": 8.5,
+      "recentRating": 1.15,
+      "recentAcs": 203.0,
+      "recentKpr": 0.74,
+      "topAgents": [
+        "viper",
+        "astra",
+        "omen"
+      ]
+    },
+    {
+      "id": "4004",
+      "name": "zekken",
+      "teamId": "1034",
+      "role": "duelist",
+      "price": 8.5,
+      "recentRating": 1.04,
+      "recentAcs": 213.0,
+      "recentKpr": 0.73,
+      "topAgents": [
+        "phoenix",
+        "omen",
+        "neon"
+      ]
+    },
+    {
+      "id": "3880",
+      "name": "bang",
+      "teamId": "120",
+      "role": "controller",
+      "price": 8.0,
+      "recentRating": 1.07,
+      "recentAcs": 198.0,
+      "recentKpr": 0.7,
+      "topAgents": [
+        "omen",
+        "harbor",
+        "viper"
+      ]
+    },
+    {
+      "id": "38857",
+      "name": "benG",
+      "teamId": "2355",
+      "role": "controller",
+      "price": 8.0,
+      "recentRating": 1.04,
+      "recentAcs": 203.2,
+      "recentKpr": 0.73,
+      "topAgents": [
+        "cypher",
+        "omen",
+        "astra"
+      ]
+    },
+    {
+      "id": "36560",
+      "name": "canezerra",
+      "teamId": "2",
+      "role": "duelist",
+      "price": 8.0,
+      "recentRating": 0.97,
+      "recentAcs": 199.0,
+      "recentKpr": 0.71,
+      "topAgents": [
+        "phoenix",
+        "sage",
+        "hush"
+      ]
+    },
+    {
+      "id": "5395",
+      "name": "cortezia",
+      "teamId": "6961",
+      "role": "sentinel",
+      "price": 8.0,
+      "recentRating": 1.04,
+      "recentAcs": 200.0,
+      "recentKpr": 0.69,
+      "topAgents": [
+        "viper",
+        "vyse",
+        "cypher"
+      ]
+    },
+    {
+      "id": "12872",
+      "name": "david",
+      "teamId": "2355",
+      "role": "sentinel",
+      "price": 8.0,
+      "recentRating": 1.04,
+      "recentAcs": 194.0,
+      "recentKpr": 0.7,
+      "topAgents": [
+        "cypher",
+        "viper"
+      ]
+    },
+    {
+      "id": "5132",
+      "name": "mada",
+      "teamId": "1034",
+      "role": "duelist",
+      "price": 8.0,
+      "recentRating": 0.97,
+      "recentAcs": 203.0,
+      "recentKpr": 0.71,
+      "topAgents": [
+        "neon",
+        "raze",
+        "phoenix"
+      ]
+    },
+    {
+      "id": "21661",
+      "name": "spike",
+      "teamId": "2359",
+      "role": "duelist",
+      "price": 8.0,
+      "recentRating": 0.94,
+      "recentAcs": 217.0,
+      "recentKpr": 0.75,
+      "topAgents": [
+        "neon",
+        "omen"
+      ]
+    },
+    {
+      "id": "20959",
+      "name": "toozy",
+      "teamId": "5038",
+      "role": "sentinel",
+      "price": 8.0,
+      "recentRating": 1.12,
+      "recentAcs": 196.0,
+      "recentKpr": 0.69,
+      "topAgents": [
+        "vyse",
+        "sage",
+        "omen"
+      ]
+    },
+    {
+      "id": "7458",
+      "name": "moose",
+      "teamId": "5038",
+      "role": "controller",
+      "price": 7.5,
+      "recentRating": 1.05,
+      "recentAcs": 203.0,
+      "recentKpr": 0.72,
+      "topAgents": [
+        "viper",
+        "cypher"
+      ]
+    },
+    {
+      "id": "4828",
+      "name": "NiSMO",
+      "teamId": "9353",
+      "role": "duelist",
+      "price": 7.5,
+      "recentRating": 0.99,
+      "recentAcs": 212.0,
+      "recentKpr": 0.69,
+      "topAgents": [
+        "deadlock",
+        "raze",
+        "phoenix"
+      ]
+    },
+    {
+      "id": "21251",
+      "name": "blowz",
+      "teamId": "2359",
+      "role": "initiator",
+      "price": 7.0,
+      "recentRating": 0.99,
+      "recentAcs": 171.0,
+      "recentKpr": 0.6,
+      "topAgents": [
+        "fade",
+        "sova",
+        "skye"
+      ]
+    },
+    {
+      "id": "3685",
+      "name": "flyuh",
+      "teamId": "5038",
+      "role": "initiator",
+      "price": 7.0,
+      "recentRating": 1.0,
+      "recentAcs": 184.0,
+      "recentKpr": 0.64,
+      "topAgents": [
+        "fade",
+        "skye",
+        "sova"
+      ]
+    },
+    {
+      "id": "7873",
+      "name": "leaf",
+      "teamId": "11058",
+      "role": "controller",
+      "price": 7.0,
+      "recentRating": 0.94,
+      "recentAcs": 194.0,
+      "recentKpr": 0.67,
+      "topAgents": [
+        "viper",
+        "astra",
+        "vyse"
+      ]
+    },
+    {
+      "id": "39021",
+      "name": "Notexxd",
+      "teamId": "5038",
+      "role": "controller",
+      "price": 7.0,
+      "recentRating": 1.0,
+      "recentAcs": 190.0,
+      "recentKpr": 0.7,
+      "topAgents": [
+        "omen",
+        "harbor"
+      ]
+    },
+    {
+      "id": "1566",
+      "name": "prozin",
+      "teamId": "15072",
+      "role": "controller",
+      "price": 7.0,
+      "recentRating": 1.02,
+      "recentAcs": 185.0,
+      "recentKpr": 0.67,
+      "topAgents": [
+        "harbor",
+        "sage",
+        "viper"
+      ]
+    },
+    {
+      "id": "20140",
+      "name": "vora",
+      "teamId": "120",
+      "role": "initiator",
+      "price": 7.0,
+      "recentRating": 0.98,
+      "recentAcs": 175.0,
+      "recentKpr": 0.61,
+      "topAgents": [
+        "sova",
+        "fade",
+        "skye"
+      ]
+    },
+    {
+      "id": "3455",
+      "name": "Zanatsu",
+      "teamId": "15072",
+      "role": "duelist",
+      "price": 7.0,
+      "recentRating": 0.92,
+      "recentAcs": 209.0,
+      "recentKpr": 0.69,
+      "topAgents": [
+        "neon",
+        "sova",
+        "raze"
+      ]
+    },
+    {
+      "id": "5957",
+      "name": "artzin",
+      "teamId": "6961",
+      "role": "controller",
+      "price": 6.5,
+      "recentRating": 0.91,
+      "recentAcs": 184.0,
+      "recentKpr": 0.62,
+      "topAgents": [
+        "omen",
+        "astra",
+        "harbor"
+      ]
+    },
+    {
+      "id": "10557",
+      "name": "Darker",
+      "teamId": "2355",
+      "role": "controller",
+      "price": 6.5,
+      "recentRating": 0.92,
+      "recentAcs": 175.0,
+      "recentKpr": 0.61,
+      "topAgents": [
+        "omen",
+        "viper",
+        "vyse"
+      ]
+    },
+    {
+      "id": "10885",
+      "name": "DaviH",
+      "teamId": "6961",
+      "role": "initiator",
+      "price": 6.5,
+      "recentRating": 0.98,
+      "recentAcs": 161.0,
+      "recentKpr": 0.56,
+      "topAgents": [
+        "fade",
+        "sova"
+      ]
+    },
+    {
+      "id": "11225",
+      "name": "Ethan",
+      "teamId": "1034",
+      "role": "initiator",
+      "price": 6.5,
+      "recentRating": 0.97,
+      "recentAcs": 174.0,
+      "recentKpr": 0.58,
+      "topAgents": [
+        "kayo",
+        "phoenix",
+        "fade"
+      ]
+    },
+    {
+      "id": "34057",
+      "name": "Jerrwin",
+      "teamId": "5038",
+      "role": "duelist",
+      "price": 6.5,
+      "recentRating": 0.86,
+      "recentAcs": 195.0,
+      "recentKpr": 0.67,
+      "topAgents": [
+        "waylay",
+        "neon",
+        "raze"
+      ]
+    },
+    {
+      "id": "11118",
+      "name": "skuba",
+      "teamId": "1034",
+      "role": "controller",
+      "price": 6.5,
+      "recentRating": 0.93,
+      "recentAcs": 161.0,
+      "recentKpr": 0.58,
+      "topAgents": [
+        "omen",
+        "cypher",
+        "viper"
+      ]
+    },
+    {
+      "id": "14950",
+      "name": "gobera",
+      "teamId": "15072",
+      "role": "duelist",
+      "price": 6.0,
+      "recentRating": 0.87,
+      "recentAcs": 196.0,
+      "recentKpr": 0.64,
+      "topAgents": [
+        "neon",
+        "jett",
+        "raze"
+      ]
+    },
+    {
+      "id": "41135",
+      "name": "Dantedeu5",
+      "teamId": "367",
+      "role": "duelist",
+      "price": 5.5,
+      "recentRating": 0.78,
+      "recentAcs": 178.0,
+      "recentKpr": 0.61,
+      "topAgents": [
+        "neon",
+        "waylay",
+        "phoenix"
+      ]
+    },
+    {
+      "id": "651",
+      "name": "frz",
+      "teamId": "15072",
+      "role": "initiator",
+      "price": 5.5,
+      "recentRating": 0.85,
+      "recentAcs": 158.0,
+      "recentKpr": 0.54,
+      "topAgents": [
+        "sova",
+        "skye",
+        "fade"
+      ]
+    },
+    {
+      "id": "30470",
+      "name": "Kyu",
+      "teamId": "9353",
+      "role": "initiator",
+      "price": 5.5,
+      "recentRating": 0.75,
+      "recentAcs": 150.0,
+      "recentKpr": 0.5,
+      "topAgents": [
+        "sova",
+        "fade"
+      ]
+    },
+    {
+      "id": "1311",
+      "name": "Melser",
+      "teamId": "367",
+      "role": "controller",
+      "price": 5.5,
+      "recentRating": 0.82,
+      "recentAcs": 171.0,
+      "recentKpr": 0.59,
+      "topAgents": [
+        "omen",
+        "sova"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "vlr-801939",
+      "vlrUrl": "https://www.vlr.gg/801939/leviat-n-vs-mibr-vct-2027-americas-kickoff-ur1",
+      "gameweek": 1,
+      "scheduledAt": 1799928000,
+      "seriesLabel": "Upper Round 1",
+      "team1Id": "2359",
+      "team2Id": "7386",
+      "team1Name": "LEVIAT\u00c1N",
+      "team2Name": "MIBR",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801940",
+      "vlrUrl": "https://www.vlr.gg/801940/9z-globant-vs-2game-esports-vct-2027-americas-kickoff-ur1",
+      "gameweek": 1,
+      "scheduledAt": 1799938800,
+      "seriesLabel": "Upper Round 1",
+      "team1Id": "367",
+      "team2Id": "15072",
+      "team1Name": "9z Globant",
+      "team2Name": "2Game Esports",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801941",
+      "vlrUrl": "https://www.vlr.gg/801941/kr-esports-vs-yfp-vct-2027-americas-kickoff-ur1",
+      "gameweek": 1,
+      "scheduledAt": 1800014400,
+      "seriesLabel": "Upper Round 1",
+      "team1Id": "2355",
+      "team2Id": "5038",
+      "team1Name": "KR\u00dc Esports",
+      "team2Name": "YFP",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801942",
+      "vlrUrl": "https://www.vlr.gg/801942/shopify-rebellion-black-vs-sentinels-vct-2027-americas-kickoff-ur1",
+      "gameweek": 1,
+      "scheduledAt": 1800025200,
+      "seriesLabel": "Upper Round 1",
+      "team1Id": "9353",
+      "team2Id": "2",
+      "team1Name": "Shopify Rebellion Black",
+      "team2Name": "Sentinels",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801943",
+      "vlrUrl": "https://www.vlr.gg/801943/nrg-vs-tbd-vct-2027-americas-kickoff-ur2",
+      "gameweek": 1,
+      "scheduledAt": 1800100800,
+      "seriesLabel": "Upper Round 2",
+      "team1Id": "1034",
+      "team2Id": "",
+      "team1Name": "NRG",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801944",
+      "vlrUrl": "https://www.vlr.gg/801944/g2-esports-vs-tbd-vct-2027-americas-kickoff-ur2",
+      "gameweek": 1,
+      "scheduledAt": 1800111600,
+      "seriesLabel": "Upper Round 2",
+      "team1Id": "11058",
+      "team2Id": "",
+      "team1Name": "G2 Esports",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801945",
+      "vlrUrl": "https://www.vlr.gg/801945/100-thieves-vs-tbd-vct-2027-americas-kickoff-ur2",
+      "gameweek": 1,
+      "scheduledAt": 1800187200,
+      "seriesLabel": "Upper Round 2",
+      "team1Id": "120",
+      "team2Id": "",
+      "team1Name": "100 Thieves",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801946",
+      "vlrUrl": "https://www.vlr.gg/801946/loud-vs-tbd-vct-2027-americas-kickoff-ur2",
+      "gameweek": 1,
+      "scheduledAt": 1800198000,
+      "seriesLabel": "Upper Round 2",
+      "team1Id": "6961",
+      "team2Id": "",
+      "team1Name": "LOUD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801951",
+      "vlrUrl": "https://www.vlr.gg/801951/tbd-vct-2027-americas-kickoff-mr1",
+      "gameweek": 2,
+      "scheduledAt": 1800532800,
+      "seriesLabel": "Middle Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801952",
+      "vlrUrl": "https://www.vlr.gg/801952/tbd-vct-2027-americas-kickoff-mr1",
+      "gameweek": 2,
+      "scheduledAt": 1800543600,
+      "seriesLabel": "Middle Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801953",
+      "vlrUrl": "https://www.vlr.gg/801953/tbd-vct-2027-americas-kickoff-mr1",
+      "gameweek": 2,
+      "scheduledAt": 1800619200,
+      "seriesLabel": "Middle Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801954",
+      "vlrUrl": "https://www.vlr.gg/801954/tbd-vct-2027-americas-kickoff-mr1",
+      "gameweek": 2,
+      "scheduledAt": 1800630000,
+      "seriesLabel": "Middle Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801947",
+      "vlrUrl": "https://www.vlr.gg/801947/tbd-vct-2027-americas-kickoff-ur3",
+      "gameweek": 2,
+      "scheduledAt": 1800705600,
+      "seriesLabel": "Upper Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801948",
+      "vlrUrl": "https://www.vlr.gg/801948/tbd-vct-2027-americas-kickoff-ur3",
+      "gameweek": 2,
+      "scheduledAt": 1800716400,
+      "seriesLabel": "Upper Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801955",
+      "vlrUrl": "https://www.vlr.gg/801955/tbd-vct-2027-americas-kickoff-mr2",
+      "gameweek": 2,
+      "scheduledAt": 1800792000,
+      "seriesLabel": "Middle Round 2",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801956",
+      "vlrUrl": "https://www.vlr.gg/801956/tbd-vct-2027-americas-kickoff-mr2",
+      "gameweek": 2,
+      "scheduledAt": 1800802800,
+      "seriesLabel": "Middle Round 2",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801961",
+      "vlrUrl": "https://www.vlr.gg/801961/tbd-vct-2027-americas-kickoff-lr1",
+      "gameweek": 3,
+      "scheduledAt": 1801137600,
+      "seriesLabel": "Lower Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801962",
+      "vlrUrl": "https://www.vlr.gg/801962/tbd-vct-2027-americas-kickoff-lr1",
+      "gameweek": 3,
+      "scheduledAt": 1801148400,
+      "seriesLabel": "Lower Round 1",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801957",
+      "vlrUrl": "https://www.vlr.gg/801957/tbd-vct-2027-americas-kickoff-mr3",
+      "gameweek": 3,
+      "scheduledAt": 1801224000,
+      "seriesLabel": "Middle Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801958",
+      "vlrUrl": "https://www.vlr.gg/801958/tbd-vct-2027-americas-kickoff-mr3",
+      "gameweek": 3,
+      "scheduledAt": 1801234800,
+      "seriesLabel": "Middle Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801963",
+      "vlrUrl": "https://www.vlr.gg/801963/tbd-vct-2027-americas-kickoff-lr2",
+      "gameweek": 3,
+      "scheduledAt": 1801310400,
+      "seriesLabel": "Lower Round 2",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801964",
+      "vlrUrl": "https://www.vlr.gg/801964/tbd-vct-2027-americas-kickoff-lr2",
+      "gameweek": 3,
+      "scheduledAt": 1801321200,
+      "seriesLabel": "Lower Round 2",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801965",
+      "vlrUrl": "https://www.vlr.gg/801965/tbd-vct-2027-americas-kickoff-lr3",
+      "gameweek": 3,
+      "scheduledAt": 1801396800,
+      "seriesLabel": "Lower Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801966",
+      "vlrUrl": "https://www.vlr.gg/801966/tbd-vct-2027-americas-kickoff-lr3",
+      "gameweek": 3,
+      "scheduledAt": 1801407600,
+      "seriesLabel": "Lower Round 3",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801959",
+      "vlrUrl": "https://www.vlr.gg/801959/tbd-vct-2027-americas-kickoff-mr4",
+      "gameweek": 3,
+      "scheduledAt": 1801580400,
+      "seriesLabel": "Middle Round 4",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801967",
+      "vlrUrl": "https://www.vlr.gg/801967/tbd-vct-2027-americas-kickoff-lr4",
+      "gameweek": 3,
+      "scheduledAt": 1801656000,
+      "seriesLabel": "Lower Round 4",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801949",
+      "vlrUrl": "https://www.vlr.gg/801949/tbd-vct-2027-americas-kickoff-ubf",
+      "gameweek": 4,
+      "scheduledAt": 1801742400,
+      "seriesLabel": "Upper Final",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801960",
+      "vlrUrl": "https://www.vlr.gg/801960/tbd-vct-2027-americas-kickoff-mbf",
+      "gameweek": 4,
+      "scheduledAt": 1801828800,
+      "seriesLabel": "Middle Final",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801968",
+      "vlrUrl": "https://www.vlr.gg/801968/tbd-vct-2027-americas-kickoff-lr5",
+      "gameweek": 4,
+      "scheduledAt": 1801839600,
+      "seriesLabel": "Lower Round 5",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801969",
+      "vlrUrl": "https://www.vlr.gg/801969/tbd-vct-2027-americas-kickoff-lbf",
+      "gameweek": 4,
+      "scheduledAt": 1801915200,
+      "seriesLabel": "Lower Final",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    },
+    {
+      "id": "vlr-801950",
+      "vlrUrl": "https://www.vlr.gg/801950/tbd-vct-2027-americas-kickoff-gf",
+      "gameweek": 4,
+      "scheduledAt": 1802001600,
+      "seriesLabel": "Grand Final",
+      "team1Id": "",
+      "team2Id": "",
+      "team1Name": "TBD",
+      "team2Name": "TBD",
+      "isComplete": false,
+      "team1Score": 0,
+      "team2Score": 0,
+      "maps": [],
+      "playerStats": []
+    }
+  ]
+}

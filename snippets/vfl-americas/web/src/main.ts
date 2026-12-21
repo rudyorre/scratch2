@@ -48,17 +48,18 @@ interface AppState {
   pickerSlotIdx: number | null;
   pickerSearch: string;
   pickerTeam: string;
-  pickerSort: 'price' | 'total' | 'avg' | 'value';
+  pickerSort: 'price' | 'total' | 'rating' | 'acs';
 
   scoutSearch: string;
   scoutRole: '' | Role;
   scoutTeam: string;
-  scoutSort: 'total' | 'gw' | 'price' | 'avg' | 'value' | 'overall';
+  scoutSort: 'rating' | 'acs' | 'price' | 'total' | 'gw' | 'value';
   selectedPlayerId: string | null;
 
   fixtureGw: number;
   expandedMatchId: string | null;
   showAdmin: boolean;
+  syncingEvent: boolean;
 
   inspectRoster: ManagerRosterView | null;
   showHandleModal: boolean;
@@ -95,15 +96,16 @@ const state: AppState = {
   pickerSlotIdx: null,
   pickerSearch: '',
   pickerTeam: '',
-  pickerSort: 'avg',
+  pickerSort: 'rating',
   scoutSearch: '',
   scoutRole: '',
   scoutTeam: '',
-  scoutSort: 'total',
+  scoutSort: 'rating',
   selectedPlayerId: null,
   fixtureGw: 1,
   expandedMatchId: null,
   showAdmin: false,
+  syncingEvent: false,
   inspectRoster: null,
   showHandleModal: false,
   simKills: '19, 16',
@@ -138,6 +140,42 @@ function esc(s: string | number | null | undefined): string {
 
 function roleLabel(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
+function fmtDate(ts: number): string {
+  if (!ts) return 'TBA';
+  const d = new Date(ts * 1000);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function fmtSynced(ts: number): string {
+  if (!ts) return 'never';
+  const mins = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  return `${hrs}h ago`;
+}
+
+async function runSyncEvent(eventId = '') {
+  if (state.syncingEvent) return;
+  state.syncingEvent = true;
+  render();
+  showToast('Syncing teams, rosters & matches live from vlr.gg...', 'ok');
+  try {
+    const res = await api.syncEvent(eventId);
+    const r = res.report;
+    showToast(
+      `Synced ${r.eventName}: ${r.teamsSynced} teams, ${r.playersSynced} players, ${r.matchesSynced} matches (${r.matchesScored} newly scored).`,
+      'ok'
+    );
+    await loadBootstrap();
+  } catch (err) {
+    showToast(`VLR sync failed: ${(err as Error).message}`, 'err');
+  } finally {
+    state.syncingEvent = false;
+    render();
+  }
 }
 
 function syncDraftFromRoster(rv: ManagerRosterView | null) {
@@ -548,7 +586,7 @@ function renderSquadView(): string {
               <span class="badge badge-neutral">${esc(p.teamShort)}</span>
             </div>
             <div class="row small muted" style="margin-top:4px;justify-content:space-between">
-              <span>${roleLabel(p.role)} · Avg <strong class="num">${p.analytics.avgPoints}</strong></span>
+              <span>${roleLabel(p.role)} · Rtg <strong class="num">${p.recentRating.toFixed(2)}</strong></span>
               <span>GW${ev.currentGameweek}: <strong class="num" style="color:${sl.isIgl ? 'var(--amber)' : 'var(--text)'}">${gwPts}${sl.isIgl ? ' (2×)' : ''}</strong></span>
             </div>
           </div>
@@ -618,13 +656,21 @@ function renderSquadView(): string {
 }
 
 function renderScoutingView(): string {
+  const teamsWithPlayers = new Set(state.players.map((p) => p.teamId));
+  const tbaTeams = state.teams.filter((t) => !teamsWithPlayers.has(t.id));
+
   const filtered = state.players
     .filter((p) => {
       if (state.scoutRole && p.role !== state.scoutRole) return false;
       if (state.scoutTeam && p.teamId !== state.scoutTeam) return false;
       if (state.scoutSearch) {
         const q = state.scoutSearch.toLowerCase();
-        if (!p.name.toLowerCase().includes(q) && !p.teamShort.toLowerCase().includes(q) && !p.teamName.toLowerCase().includes(q)) {
+        if (
+          !p.name.toLowerCase().includes(q) &&
+          !p.teamShort.toLowerCase().includes(q) &&
+          !p.teamName.toLowerCase().includes(q) &&
+          !p.topAgents.some((a) => a.toLowerCase().includes(q))
+        ) {
           return false;
         }
       }
@@ -632,12 +678,12 @@ function renderScoutingView(): string {
     })
     .sort((a, b) => {
       switch (state.scoutSort) {
-        case 'gw': return b.currentGwPoints - a.currentGwPoints || b.totalPoints - a.totalPoints;
-        case 'price': return b.price - a.price;
-        case 'avg': return b.analytics.avgPoints - a.analytics.avgPoints;
-        case 'value': return b.analytics.valueRating - a.analytics.valueRating;
-        case 'overall': return b.analytics.overallRating - a.analytics.overallRating;
-        default: return b.totalPoints - a.totalPoints;
+        case 'gw': return b.currentGwPoints - a.currentGwPoints || b.recentRating - a.recentRating;
+        case 'total': return b.totalPoints - a.totalPoints || b.recentRating - a.recentRating;
+        case 'price': return b.price - a.price || b.recentRating - a.recentRating;
+        case 'acs': return b.recentAcs - a.recentAcs;
+        case 'value': return b.analytics.valueRating - a.analytics.valueRating || b.recentRating / b.price - a.recentRating / a.price;
+        default: return b.recentRating - a.recentRating || b.recentAcs - a.recentAcs;
       }
     });
 
@@ -645,10 +691,12 @@ function renderScoutingView(): string {
     <div class="section-head">
       <div>
         <h1>VCT Americas Scouting</h1>
-        <div class="small muted">${filtered.length} of ${state.players.length} Americas pros · tap a player for match-by-match breakdown</div>
+        <div class="small muted">
+          ${filtered.length} of ${state.players.length} active pros · synced from VLR.gg (${fmtSynced(state.event?.lastSyncedAt || 0)})
+        </div>
       </div>
       <div class="row">
-        <input class="input" id="scout-search" value="${esc(state.scoutSearch)}" placeholder="Search pro or team..." style="width:170px" />
+        <input class="input" id="scout-search" value="${esc(state.scoutSearch)}" placeholder="Search pro, team, agent..." style="width:180px" />
         <select class="select" id="scout-role">
           <option value="">All Roles</option>
           ${(['duelist', 'initiator', 'controller', 'sentinel'] as Role[])
@@ -656,21 +704,34 @@ function renderScoutingView(): string {
             .join('')}
         </select>
         <select class="select" id="scout-team">
-          <option value="">All 12 Teams</option>
+          <option value="">All ${state.teams.length} Teams</option>
           ${state.teams
             .map((t) => `<option value="${esc(t.id)}" ${state.scoutTeam === t.id ? 'selected' : ''}>${esc(t.shortName)} — ${esc(t.name)}</option>`)
             .join('')}
         </select>
         <select class="select" id="scout-sort">
-          <option value="total" ${state.scoutSort === 'total' ? 'selected' : ''}>Sort: Total Pts</option>
-          <option value="gw" ${state.scoutSort === 'gw' ? 'selected' : ''}>Sort: Current GW</option>
-          <option value="avg" ${state.scoutSort === 'avg' ? 'selected' : ''}>Sort: Avg / Match</option>
-          <option value="value" ${state.scoutSort === 'value' ? 'selected' : ''}>Sort: Value Rating</option>
-          <option value="overall" ${state.scoutSort === 'overall' ? 'selected' : ''}>Sort: VFL Overall</option>
-          <option value="price" ${state.scoutSort === 'price' ? 'selected' : ''}>Sort: Price</option>
+          <option value="rating" ${state.scoutSort === 'rating' ? 'selected' : ''}>Sort: VLR Rating</option>
+          <option value="acs" ${state.scoutSort === 'acs' ? 'selected' : ''}>Sort: Recent ACS</option>
+          <option value="price" ${state.scoutSort === 'price' ? 'selected' : ''}>Sort: Price (VP)</option>
+          <option value="total" ${state.scoutSort === 'total' ? 'selected' : ''}>Sort: Event Pts</option>
+          <option value="gw" ${state.scoutSort === 'gw' ? 'selected' : ''}>Sort: GW Pts</option>
+          <option value="value" ${state.scoutSort === 'value' ? 'selected' : ''}>Sort: Value</option>
         </select>
       </div>
     </div>
+
+    ${
+      tbaTeams.length > 0
+        ? `<div class="readiness-bar" style="margin-bottom:14px">
+             <span class="small muted">
+               Roster TBA on VLR.gg for: <strong>${tbaTeams.map((t) => esc(t.name)).join(', ')}</strong>
+             </span>
+             <button class="btn btn-sm" data-action="sync-event" ${state.syncingEvent ? 'disabled' : ''}>
+               ${state.syncingEvent ? 'Syncing VLR.gg...' : '↻ Sync Rosters from VLR.gg'}
+             </button>
+           </div>`
+        : ''
+    }
 
     <div class="table-wrap">
       <table>
@@ -679,12 +740,12 @@ function renderScoutingView(): string {
             <th>Player</th>
             <th>Role</th>
             <th>VP</th>
+            <th>VLR Rtg</th>
+            <th class="hide-sm">ACS</th>
+            <th class="hide-sm">KPR</th>
+            <th class="hide-sm">Agents</th>
             <th>GW</th>
-            <th>Total</th>
-            <th class="hide-sm">K / M / B</th>
-            <th class="hide-sm">Avg</th>
-            <th class="hide-sm">Val</th>
-            <th class="hide-sm">OVR</th>
+            <th>Tot</th>
           </tr>
         </thead>
         <tbody>
@@ -698,12 +759,12 @@ function renderScoutingView(): string {
               </td>
               <td><span class="badge role-${p.role}">${roleLabel(p.role).slice(0, 4)}</span></td>
               <td class="num">${p.price.toFixed(1)}</td>
+              <td class="num" style="font-weight:700;color:${p.recentRating >= 1.1 ? 'var(--green)' : 'var(--text)'}">${p.recentRating.toFixed(2)}</td>
+              <td class="num hide-sm">${Math.round(p.recentAcs)}</td>
+              <td class="num hide-sm muted">${p.recentKpr.toFixed(2)}</td>
+              <td class="hide-sm small muted">${esc(p.topAgents.slice(0, 2).join(', ') || '—')}</td>
               <td class="num">${p.currentGwPoints}</td>
               <td class="num" style="font-weight:800">${p.totalPoints}</td>
-              <td class="num hide-sm small muted">${p.killPoints}/${p.mapPoints}/${p.bonusPoints}</td>
-              <td class="num hide-sm">${p.analytics.avgPoints.toFixed(1)}</td>
-              <td class="num hide-sm" style="color:var(--green)">${p.analytics.valueRating.toFixed(1)}</td>
-              <td class="num hide-sm" style="color:var(--amber)">${p.analytics.overallRating.toFixed(1)}</td>
             </tr>`
             )
             .join('')}
@@ -722,45 +783,72 @@ function renderFixturesView(): string {
   return `
     <div class="section-head">
       <div>
-        <h1>VCT Americas Fixtures</h1>
-        <div class="small muted">Real map-by-map results scored with our reverse-engineered VFL algorithm</div>
+        <h1>${esc(ev.eventName)}</h1>
+        <div class="small muted">
+          Live-synced from <a href="https://www.vlr.gg/event/${esc(ev.vlrEventId)}" target="_blank" rel="noreferrer">vlr.gg/event/${esc(ev.vlrEventId)} ↗</a> · updated ${fmtSynced(ev.lastSyncedAt)}
+        </div>
       </div>
-      <div class="tabs">
-        ${gws
-          .map(
-            (gw) =>
-              `<button class="tab ${state.fixtureGw === gw ? 'active' : ''}" data-fixgw="${gw}">GW ${gw}</button>`
-          )
-          .join('')}
+      <div class="row">
+        <button class="btn btn-primary btn-sm" data-action="sync-event" ${state.syncingEvent ? 'disabled' : ''}>
+          ${state.syncingEvent ? 'Syncing VLR.gg...' : '↻ Sync VLR.gg Now'}
+        </button>
+        <div class="tabs">
+          ${gws
+            .map(
+              (gw) =>
+                `<button class="tab ${state.fixtureGw === gw ? 'active' : ''}" data-fixgw="${gw}">GW ${gw}</button>`
+            )
+            .join('')}
+        </div>
       </div>
     </div>
 
     <div class="match-grid">
       ${
         shown.length === 0
-          ? `<div class="card muted">No matches in Gameweek ${state.fixtureGw} yet. Sync a VLR.gg Americas match below!</div>`
+          ? `<div class="card muted">No matches in Gameweek ${state.fixtureGw} yet. Hit Sync VLR.gg Now above!</div>`
           : shown
               .map((m) => {
                 const expanded = state.expandedMatchId === m.id;
+                const statusBadge = m.isComplete
+                  ? '<span class="badge badge-green">FINAL</span>'
+                  : `<span class="badge badge-neutral">${fmtDate(m.scheduledAt)}</span>`;
                 return `
                   <div class="match-card">
                     <div class="between small muted">
-                      <span class="num">GW${m.gameweek} · ${m.isComplete ? 'FINAL' : 'SCHEDULED'}</span>
+                      <div class="row">
+                        ${statusBadge}
+                        ${m.seriesLabel ? `<span class="num">${esc(m.seriesLabel)}</span>` : `<span class="num">GW${m.gameweek}</span>`}
+                      </div>
                       <a href="${esc(m.vlrUrl)}" target="_blank" rel="noreferrer">VLR.gg ↗</a>
                     </div>
                     <div class="match-vs">
-                      <div class="match-team">${esc(m.team1.shortName)} <span class="small muted">${esc(m.team1.name)}</span></div>
-                      <div class="match-score">${m.team1Score} : ${m.team2Score}</div>
-                      <div class="match-team right"><span class="small muted">${esc(m.team2.name)}</span> ${esc(m.team2.shortName)}</div>
+                      <div class="match-team">
+                        ${esc(m.team1.shortName)}
+                        ${m.team1.name !== m.team1.shortName ? `<div class="small muted" style="font-weight:500">${esc(m.team1.name)}</div>` : ''}
+                      </div>
+                      <div class="match-score">${m.isComplete ? `${m.team1Score} : ${m.team2Score}` : 'vs'}</div>
+                      <div class="match-team right">
+                        ${esc(m.team2.shortName)}
+                        ${m.team2.name !== m.team2.shortName ? `<div class="small muted" style="font-weight:500">${esc(m.team2.name)}</div>` : ''}
+                      </div>
                     </div>
-                    <div class="map-chips">
-                      ${m.maps
-                        .map((mp) => `<span class="map-chip">${esc(mp.name)} ${mp.team1Score}-${mp.team2Score}</span>`)
-                        .join('')}
-                    </div>
-                    <button class="btn btn-sm" style="width:100%" data-toggle-match="${esc(m.id)}">
-                      ${expanded ? 'Hide Fantasy Box Score ▲' : `View Fantasy Box Score (${m.scores.length}) ▼`}
-                    </button>
+                    ${
+                      m.maps.length > 0
+                        ? `<div class="map-chips">
+                             ${m.maps
+                               .map((mp) => `<span class="map-chip">${esc(mp.name)} ${mp.team1Score}-${mp.team2Score}</span>`)
+                               .join('')}
+                           </div>`
+                        : ''
+                    }
+                    ${
+                      m.scores.length > 0
+                        ? `<button class="btn btn-sm" style="width:100%" data-toggle-match="${esc(m.id)}">
+                             ${expanded ? 'Hide Fantasy Box Score ▲' : `View Fantasy Box Score (${m.scores.length}) ▼`}
+                           </button>`
+                        : `<div class="small muted" style="text-align:center;padding-top:4px">Auto-scores from VLR.gg once match finishes</div>`
+                    }
                     ${
                       expanded
                         ? `<div class="table-wrap" style="margin-top:10px">
@@ -799,7 +887,7 @@ function renderFixturesView(): string {
       <div class="between">
         <div>
           <h2>League & Live VLR.gg Sync Controls</h2>
-          <div class="small muted">Lock/advance gameweeks or scrape any new VCT Americas VLR.gg match directly into SQLite</div>
+          <div class="small muted">Switch VLR event ID, lock/advance gameweeks, or force-score a specific VCT Americas match URL</div>
         </div>
         <button class="btn btn-sm" data-action="toggle-admin">${state.showAdmin ? 'Hide' : 'Open Controls'}</button>
       </div>
@@ -815,10 +903,14 @@ function renderFixturesView(): string {
                  </button>
                  <button class="btn btn-sm" data-action="rescore">Recompute All Scores</button>
                </div>
+               <form id="sync-event-form" class="row">
+                 <input class="input num" name="eventId" value="${esc(ev.vlrEventId)}" placeholder="VLR Event ID (e.g. 3178)" style="width:200px" required />
+                 <button class="btn btn-primary btn-sm" type="submit" ${state.syncingEvent ? 'disabled' : ''}>Sync Full Event from VLR.gg</button>
+               </form>
                <form id="sync-vlr-form" class="row">
-                 <input class="input" name="vlrUrl" style="flex:1;min-width:240px" placeholder="https://www.vlr.gg/706349/..." required />
+                 <input class="input" name="vlrUrl" style="flex:1;min-width:240px" placeholder="https://www.vlr.gg/801942/..." required />
                  <input class="input num" name="gameweek" type="number" min="1" max="20" value="${ev.currentGameweek}" style="width:82px" />
-                 <button class="btn btn-primary btn-sm" type="submit">Sync & Score VLR Match</button>
+                 <button class="btn btn-sm" type="submit">Sync Single Match URL</button>
                </form>
              </div>`
           : ''
@@ -1015,9 +1107,9 @@ function renderPickerModal(): string {
     .sort((a, b) => {
       switch (state.pickerSort) {
         case 'price': return b.price - a.price;
-        case 'total': return b.totalPoints - a.totalPoints;
-        case 'value': return b.analytics.valueRating - a.analytics.valueRating;
-        default: return b.analytics.avgPoints - a.analytics.avgPoints;
+        case 'total': return b.totalPoints - a.totalPoints || b.recentRating - a.recentRating;
+        case 'acs': return b.recentAcs - a.recentAcs;
+        default: return b.recentRating - a.recentRating || b.recentAcs - a.recentAcs;
       }
     });
 
@@ -1039,15 +1131,15 @@ function renderPickerModal(): string {
               ${state.teams.map((t) => `<option value="${esc(t.id)}" ${state.pickerTeam === t.id ? 'selected' : ''}>${esc(t.shortName)}</option>`).join('')}
             </select>
             <select class="select" id="picker-sort">
-              <option value="avg" ${state.pickerSort === 'avg' ? 'selected' : ''}>Avg Pts</option>
-              <option value="total" ${state.pickerSort === 'total' ? 'selected' : ''}>Total Pts</option>
-              <option value="value" ${state.pickerSort === 'value' ? 'selected' : ''}>Value</option>
+              <option value="rating" ${state.pickerSort === 'rating' ? 'selected' : ''}>VLR Rating</option>
+              <option value="acs" ${state.pickerSort === 'acs' ? 'selected' : ''}>Recent ACS</option>
               <option value="price" ${state.pickerSort === 'price' ? 'selected' : ''}>Price</option>
+              <option value="total" ${state.pickerSort === 'total' ? 'selected' : ''}>Event Pts</option>
             </select>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Player</th><th>Role</th><th>VP</th><th>Avg</th><th>Tot</th><th></th></tr></thead>
+              <thead><tr><th>Player</th><th>Role</th><th>VP</th><th>Rtg</th><th>ACS</th><th></th></tr></thead>
               <tbody>
                 ${candidates
                   .map((p) => {
@@ -1064,8 +1156,8 @@ function renderPickerModal(): string {
                         </td>
                         <td><span class="badge role-${p.role}">${roleLabel(p.role).slice(0, 4)}</span></td>
                         <td class="num" style="color:${tooExpensive ? 'var(--red)' : 'inherit'}">${p.price.toFixed(1)}</td>
-                        <td class="num">${p.analytics.avgPoints.toFixed(1)}</td>
-                        <td class="num">${p.totalPoints}</td>
+                        <td class="num">${p.recentRating.toFixed(2)}</td>
+                        <td class="num">${Math.round(p.recentAcs)}</td>
                         <td>
                           <button class="btn btn-sm ${currentPid === p.id ? 'btn-green' : 'btn-primary'}"
                             data-choose-player="${esc(p.id)}" ${disabled ? 'disabled' : ''}>
@@ -1147,11 +1239,12 @@ function renderPlayerCardModal(): string {
         </div>
         <div class="modal-body stack">
           <div class="hud-grid" style="margin-bottom:0">
-            <div class="hud-box"><div class="hud-label">Total Pts</div><div class="hud-value">${p.totalPoints}</div></div>
-            <div class="hud-box"><div class="hud-label">Avg / Match</div><div class="hud-value">${p.analytics.avgPoints.toFixed(1)}</div></div>
-            <div class="hud-box"><div class="hud-label">Value Rating</div><div class="hud-value" style="color:var(--green)">${p.analytics.valueRating.toFixed(1)}</div></div>
-            <div class="hud-box"><div class="hud-label">VFL OVR</div><div class="hud-value" style="color:var(--amber)">${p.analytics.overallRating.toFixed(1)}</div></div>
+            <div class="hud-box"><div class="hud-label">Recent VLR Rtg</div><div class="hud-value" style="color:var(--green)">${p.recentRating.toFixed(2)}</div></div>
+            <div class="hud-box"><div class="hud-label">Recent ACS</div><div class="hud-value">${Math.round(p.recentAcs)}</div></div>
+            <div class="hud-box"><div class="hud-label">Recent KPR</div><div class="hud-value">${p.recentKpr.toFixed(2)}</div></div>
+            <div class="hud-box"><div class="hud-label">Event Pts</div><div class="hud-value" style="color:var(--amber)">${p.totalPoints}</div></div>
           </div>
+          ${p.topAgents.length > 0 ? `<div class="row small muted"><span>Top Agents:</span>${p.topAgents.map((a) => `<span class="badge badge-neutral">${esc(a)}</span>`).join('')}</div>` : ''}
           <div class="table-wrap">
             <table>
               <thead><tr><th>GW</th><th>vs</th><th>Kills</th><th>Map</th><th>Bonus</th><th>Total</th><th>Rating</th></tr></thead>
@@ -1345,6 +1438,14 @@ function bindEvents(root: HTMLElement) {
       state.expandedMatchId = state.expandedMatchId === id ? null : id;
       render();
     };
+  });
+  root.querySelectorAll<HTMLElement>('[data-action="sync-event"]').forEach((el) => {
+    el.onclick = () => runSyncEvent();
+  });
+  root.querySelector<HTMLFormElement>('#sync-event-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget as HTMLFormElement);
+    runSyncEvent(String(fd.get('eventId') || '').trim());
   });
   root.querySelector<HTMLElement>('[data-action="toggle-admin"]')?.addEventListener('click', () => {
     state.showAdmin = !state.showAdmin;

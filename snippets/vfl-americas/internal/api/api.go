@@ -43,6 +43,7 @@ func (s *Server) routes(uiHandler http.Handler) {
 	s.mux.HandleFunc("POST /api/admin/lock", s.handleSetLock)
 	s.mux.HandleFunc("POST /api/admin/advance-gw", s.handleAdvanceGW)
 	s.mux.HandleFunc("POST /api/admin/sync-vlr", s.handleSyncVLR)
+	s.mux.HandleFunc("POST /api/admin/sync-event", s.handleSyncEvent)
 	s.mux.HandleFunc("POST /api/admin/rescore", s.handleRescore)
 
 	if uiHandler != nil {
@@ -305,6 +306,25 @@ func (s *Server) handleSyncVLR(w http.ResponseWriter, r *http.Request) {
 	lb, _, _ := s.store.GetLeaderboard(r.Context(), 0)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"match":       mv,
+		"event":       ev,
+		"leaderboard": lb,
+	})
+}
+
+func (s *Server) handleSyncEvent(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		EventID string `json:"eventId"`
+	}
+	_ = decodeJSON(r, &body)
+	report, err := s.store.SyncEventFromVLR(r.Context(), body.EventID)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+	ev, _ := s.store.GetEventState(r.Context())
+	lb, _, _ := s.store.GetLeaderboard(r.Context(), 0)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"report":      report,
 		"event":       ev,
 		"leaderboard": lb,
 	})

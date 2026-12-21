@@ -17,6 +17,7 @@ export interface EventRules {
 }
 
 export interface EventState {
+  vlrEventId: string;
   eventName: string;
   region: string;
   currentGameweek: number;
@@ -26,7 +27,18 @@ export interface EventState {
   managerCount: number;
   validSquadCount: number;
   leagueReady: boolean;
+  lastSyncedAt: number;
   updatedAt: number;
+}
+
+export interface SyncEventReport {
+  vlrEventId: string;
+  eventName: string;
+  teamsSynced: number;
+  playersSynced: number;
+  matchesSynced: number;
+  matchesScored: number;
+  syncedAt: number;
 }
 
 export interface Team {
@@ -63,6 +75,10 @@ export interface PlayerView {
   teamShort: string;
   role: Role;
   price: number;
+  recentRating: number;
+  recentAcs: number;
+  recentKpr: number;
+  topAgents: string[];
   currentGwPoints: number;
   totalPoints: number;
   killPoints: number;
@@ -97,6 +113,7 @@ export interface MatchView {
   vlrUrl: string;
   gameweek: number;
   scheduledAt: number;
+  seriesLabel: string;
   team1: Team;
   team2: Team;
   team1Score: number;
