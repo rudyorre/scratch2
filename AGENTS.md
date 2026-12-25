@@ -4,6 +4,7 @@ Guidance for agents working **in** this repo.
 
 ## Layout
 
+- `projects/<slug>/` — larger incubating projects that may later graduate to standalone repositories.
 - `repos/<slug>/` — standalone repositories rolled up here with preserved commit history (lowercase directory names, e.g., `dashviz`, `twostepgps`, `stash`).
 - `snippets/<slug>/` — small experiments, API tests, and one-offs that were never standalone repos.
 - Keep the repo root lean: only repo-level docs and config belong at root.

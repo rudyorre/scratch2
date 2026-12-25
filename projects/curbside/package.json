@@ -1,0 +1,23 @@
+{
+  "name": "curbside",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Self-hosted household decluttering hub and Chrome Side Panel assistant for local classifieds",
+  "workspaces": [
+    "hub",
+    "web",
+    "extension"
+  ],
+  "scripts": {
+    "dev:hub": "npm --workspace hub run dev",
+    "dev:web": "npm --workspace web run dev",
+    "dev:ext": "npm --workspace extension run dev",
+    "build:web": "npm --workspace web run build",
+    "build:ext": "npm --workspace extension run build",
+    "build": "npm run build:web && npm run build:ext",
+    "start": "npm --workspace hub run start",
+    "test": "npm --workspace hub run test && npm --workspace extension run test",
+    "typecheck": "npm --workspace hub run typecheck && npm --workspace web run typecheck && npm --workspace extension run typecheck"
+  }
+}
