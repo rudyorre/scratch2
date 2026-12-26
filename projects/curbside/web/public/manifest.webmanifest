@@ -1,0 +1,16 @@
+{
+  "name": "Curbside",
+  "short_name": "Curbside",
+  "description": "Simple garage clear-out tracker and local listing helper",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f5",
+  "theme_color": "#156c47",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

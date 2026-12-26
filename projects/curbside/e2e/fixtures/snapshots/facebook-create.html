@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Marketplace — Item for Sale (Sanitized Snapshot)</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f0f2f5; color: #1c1e21; }
+    main { max-width: 480px; background: #fff; padding: 20px; border-radius: 8px; }
+    .group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; margin-bottom: 4px; }
+    input[type="text"] { width: 100%; height: 42px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #ced0d4; border-radius: 6px; }
+    [contenteditable="true"] { width: 100%; min-height: 96px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #ced0d4; border-radius: 6px; }
+    [role="combobox"] { width: 100%; min-height: 40px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #ced0d4; border-radius: 6px; }
+    [role="button"] { display: inline-block; padding: 10px 18px; border-radius: 6px; background: #0866ff; color: #fff; font-weight: 600; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <main role="main" aria-label="Marketplace">
+    <h1>Item for Sale</h1>
+    <form role="form" aria-label="Create Marketplace Listing">
+      <div class="group">
+        <input class="visually-hidden" type="file" accept="image/*,image/heif,image/heic" multiple />
+        <div role="button" tabindex="0" aria-label="Add photos">Add photos</div>
+      </div>
+
+      <div class="group">
+        <label for="fb-snap-title">Title</label>
+        <input id="fb-snap-title" type="text" aria-label="Title" autocomplete="off" />
+      </div>
+
+      <div class="group">
+        <label for="fb-snap-price">Price</label>
+        <input id="fb-snap-price" type="text" aria-label="Price" inputmode="numeric" autocomplete="off" />
+      </div>
+
+      <div class="group">
+        <div role="combobox" aria-label="Category" aria-expanded="false" tabindex="0">Category</div>
+      </div>
+
+      <div class="group">
+        <div role="combobox" aria-label="Condition" aria-expanded="false" tabindex="0">Condition</div>
+      </div>
+
+      <div class="group">
+        <label for="fb-snap-desc">Description</label>
+        <div
+          id="fb-snap-desc"
+          contenteditable="true"
+          role="textbox"
+          aria-label="Description"
+          aria-multiline="true"
+          data-lexical-editor="true"
+        ></div>
+      </div>
+
+      <div class="group">
+        <div role="button" tabindex="0" aria-label="Next">Next</div>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

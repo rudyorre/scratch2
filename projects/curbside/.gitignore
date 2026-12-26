@@ -1,0 +1,14 @@
+node_modules/
+data/
+dist/
+.output/
+.wxt/
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+e2e/artifacts/
+test-results/
+playwright-report/
+.auth/
