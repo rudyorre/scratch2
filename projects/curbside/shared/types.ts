@@ -134,8 +134,8 @@ export const DEFAULT_SETTINGS: CurbsideSettings = {
 };
 
 export function formatDollars(cents: number, isFree = false): string {
-  if (isFree || cents <= 0) return 'Free';
-  const dollars = cents / 100;
+  if (isFree) return 'Free';
+  const dollars = Math.max(0, cents) / 100;
   return Number.isInteger(dollars) ? `$${dollars.toLocaleString('en-US')}` : `$${dollars.toFixed(2)}`;
 }
 

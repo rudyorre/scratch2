@@ -63,8 +63,11 @@ function SidePanelApp() {
     try {
       const normalized = hubUrlInput.trim().replace(/\/+$/, '');
       const origin = new URL(normalized).origin;
+      const pattern = `${origin}/*`;
       // Request scoped host permission for custom devbox domains (e.g., https://curbside.rudbase.com/*).
-      const granted = await chrome.permissions.request({ origins: [`${origin}/*`] });
+      const granted =
+        (await chrome.permissions.contains({ origins: [pattern] })) ||
+        (await chrome.permissions.request({ origins: [pattern] }));
       if (!granted) {
         throw new Error('Permission to reach your Curbside URL was declined.');
       }

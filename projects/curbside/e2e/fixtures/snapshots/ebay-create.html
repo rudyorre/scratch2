@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>eBay — Create Your Listing (Sanitized Snapshot)</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f7f7f7; color: #191919; }
+    main { max-width: 720px; background: #fff; padding: 22px; border-radius: 10px; }
+    .section { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input[type="text"], textarea { width: 100%; padding: 8px 10px; box-sizing: border-box; border: 1px solid #8f8f8f; border-radius: 6px; }
+    input[type="text"] { height: 40px; }
+    textarea { min-height: 120px; }
+    button { padding: 10px 22px; border: 0; border-radius: 999px; background: #3665f3; color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main aria-label="Create your listing">
+    <h1>Complete your listing</h1>
+    <form aria-label="Sell your item form">
+      <section class="section" aria-label="Photos">
+        <label for="ebay-snap-photos">Photos &amp; video</label>
+        <input id="ebay-snap-photos" type="file" accept="image/*" multiple data-testid="photos-file-input" />
+      </section>
+
+      <section class="section" aria-label="Title">
+        <label for="ebay-snap-title">Item title</label>
+        <input id="ebay-snap-title" type="text" aria-label="Title" placeholder="Tell us what you're selling" maxlength="80" />
+      </section>
+
+      <section class="section" aria-label="Description">
+        <label for="ebay-snap-desc">Description</label>
+        <textarea id="ebay-snap-desc" aria-label="Description" rows="8"></textarea>
+      </section>
+
+      <section class="section" aria-label="Pricing">
+        <label for="ebay-snap-price">Buy It Now price</label>
+        <input id="ebay-snap-price" type="text" aria-label="Buy It Now price" placeholder="0.00" />
+      </section>
+
+      <fieldset class="section">
+        <legend>Delivery</legend>
+        <label><input type="checkbox" name="localPickup" /> Offer local pickup</label>
+      </fieldset>
+
+      <button type="button" data-testid="list-it-btn">List it</button>
+    </form>
+  </main>
+</body>
+</html>

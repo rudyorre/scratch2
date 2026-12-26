@@ -57,6 +57,15 @@ npm test
 npm run build
 ```
 
+### Testing (Unit, Deterministic E2E, Snapshots & Safe Live Probe)
+
+- `npm test` — Hub SQLite/auth/EXIF tests + extension adapter unit tests (offline).
+- `npm run test:e2e` — Deterministic Playwright E2E against the built web app & real MV3 extension with mocked marketplaces and DNS blocked (`npm run build` required first).
+- `npm run test:e2e:snapshots` — Replays committed, PII-free DOM snapshots in `e2e/fixtures/snapshots/` through the real extension.
+- `npm run test:live:login` / `npm run test:live -- --platform facebook --mode fill-only` — Operator-watched headed real-account draft probe (never publishes).
+
+See [`e2e/TESTING.md`](./e2e/TESTING.md) and [`e2e/live/README.md`](./e2e/live/README.md) for prerequisites, safety rules, and CLI flags.
+
 For live dev with hot reload:
 
 ```bash

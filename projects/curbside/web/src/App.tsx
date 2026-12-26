@@ -151,6 +151,7 @@ export function App() {
           }}
           onLogout={async () => {
             await api.logout();
+            setView('home');
             await checkAuth();
           }}
         />

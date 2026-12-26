@@ -5,7 +5,7 @@ import {
   type ItemRecord,
   type Platform,
 } from '../../shared/types.ts';
-import { ADAPTERS } from '../lib/adapters/index.ts';
+import { ADAPTERS, detectPlatformFromUrl } from '../lib/adapters/index.ts';
 import type {
   ActiveSession,
   DelistReport,
@@ -90,20 +90,62 @@ async function fetchPhotosForItem(item: ItemRecord): Promise<SerializedPhoto[]> 
   return results;
 }
 
+function isNavigableWebUrl(url?: string | null): url is string {
+  if (!url) return false;
+  const lower = url.toLowerCase();
+  if (
+    lower.startsWith('chrome://') ||
+    lower.startsWith('chrome-extension://') ||
+    lower.startsWith('devtools://') ||
+    lower.startsWith('edge://') ||
+    lower.startsWith('about:srcdoc')
+  ) {
+    return false;
+  }
+  return lower === 'about:blank' || lower.startsWith('http://') || lower.startsWith('https://');
+}
+
 async function openOrNavigateTab(tabId: number | null, url: string): Promise<number> {
   if (tabId !== null) {
     try {
       const updated = await chrome.tabs.update(tabId, { url, active: true });
       if (updated?.id) return updated.id;
     } catch {
-      // Tab was closed; fall through to active tab or new tab.
+      // Tab was closed; fall through to an existing navigable tab or new tab.
     }
   }
+
+  let hubOrigin: string | null = null;
+  try {
+    const cfg = await getConfig();
+    if (cfg?.hubUrl) hubOrigin = new URL(cfg.hubUrl).origin;
+  } catch {
+    hubOrigin = null;
+  }
+  const isHubTab = (tabUrl?: string | null): boolean => {
+    if (!hubOrigin || !tabUrl) return false;
+    try {
+      return new URL(tabUrl).origin === hubOrigin;
+    } catch {
+      return false;
+    }
+  };
+
   const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (active?.id && active.url && !active.url.startsWith('chrome://')) {
+  if (active?.id && isNavigableWebUrl(active.url) && !isHubTab(active.url)) {
     const updated = await chrome.tabs.update(active.id, { url, active: true });
     if (updated?.id) return updated.id;
   }
+
+  const windowTabs = await chrome.tabs.query({ currentWindow: true });
+  const reusable =
+    windowTabs.find((t) => t.id && t.url === 'about:blank') ??
+    windowTabs.find((t) => t.id && t.url && detectPlatformFromUrl(t.url) !== null);
+  if (reusable?.id) {
+    const updated = await chrome.tabs.update(reusable.id, { url, active: true });
+    if (updated?.id) return updated.id;
+  }
+
   const created = await chrome.tabs.create({ url, active: true });
   if (!created.id) throw new Error('Could not open browser tab.');
   return created.id;
@@ -311,9 +353,13 @@ export default defineBackground(() => {
           return { ok: true };
         }
         case 'COLLECT_DIAGNOSTIC': {
+          const session = await getSession();
           const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
-          if (!active?.id) throw new Error('No active tab found.');
-          const diagnostic = (await chrome.tabs.sendMessage(active.id, {
+          const targetTabId =
+            session?.tabId ??
+            (active?.id && isNavigableWebUrl(active.url) ? active.id : undefined);
+          if (!targetTabId) throw new Error('No active tab found.');
+          const diagnostic = (await chrome.tabs.sendMessage(targetTabId, {
             type: 'CURBSIDE_DIAGNOSTIC',
           })) as string;
           return { ok: true, diagnostic };
