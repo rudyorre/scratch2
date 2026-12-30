@@ -85,6 +85,14 @@ export function assetUrl(relPath: string): string {
   return `/api/asset?path=${encodeURIComponent(relPath)}`;
 }
 
+/**
+ * Formats `?note=<path>` keeping `/` unencoded (RFC 3986 allows `/` in query strings)
+ * while percent-encoding spaces and reserved characters per path segment.
+ */
+export function noteQueryUrl(relPath: string): string {
+  return `?note=${relPath.split("/").map(encodeURIComponent).join("/")}`;
+}
+
 export const api = {
   getAuthStatus(): Promise<AuthStatus> {
     return request<AuthStatus>("/api/auth/status", {}, { ignoreUnauthorized: true });

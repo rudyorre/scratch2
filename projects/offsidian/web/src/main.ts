@@ -1,5 +1,5 @@
 import "./styles.css";
-import { ApiError, api, assetUrl, setUnauthorizedHandler } from "./api";
+import { ApiError, api, assetUrl, noteQueryUrl, setUnauthorizedHandler } from "./api";
 import {
   formatLocalDate,
   formatLocalTime,
@@ -851,7 +851,7 @@ class VaultApp {
         // Ignore storage errors
       }
       if (opts.pushHistory !== false) {
-        const nextUrl = `?note=${encodeURIComponent(note.path)}`;
+        const nextUrl = noteQueryUrl(note.path);
         if (window.location.search !== nextUrl) {
           window.history.pushState({ note: note.path }, "", nextUrl);
         }
@@ -1052,15 +1052,15 @@ class VaultApp {
 
   private renderTitle(path: string): void {
     const clean = path.replace(/\.md$/i, "");
-    const idx = clean.lastIndexOf("/");
+    const parts = clean.split("/");
     this.titleEl.innerHTML = "";
-    if (idx !== -1) {
+    if (parts.length > 1) {
       const folder = document.createElement("span");
       folder.className = "title-folder";
-      folder.textContent = `${clean.slice(0, idx)} / `;
+      folder.textContent = `${parts.slice(0, -1).join(" / ")} / `;
       const name = document.createElement("span");
       name.className = "title-name";
-      name.textContent = clean.slice(idx + 1);
+      name.textContent = parts[parts.length - 1];
       this.titleEl.append(folder, name);
     } else {
       const name = document.createElement("span");

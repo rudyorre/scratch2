@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assetUrl } from "./api";
+import { assetUrl, noteQueryUrl } from "./api";
 import {
   findLinkAtPos,
   findWikilinkAtPos,
@@ -106,6 +106,16 @@ describe("Editor & URL helpers", () => {
     expect(url).toBe(
       "/api/asset?path=Projects%2FAlert%20config%20'SyncHook'%20(1).png",
     );
+  });
+
+  it("keeps slashes readable in ?note= URLs while safely encoding reserved characters", () => {
+    const daily = "Daily/2026/12/2026-12-30-Wednesday.md";
+    expect(noteQueryUrl(daily)).toBe("?note=Daily/2026/12/2026-12-30-Wednesday.md");
+    expect(new URLSearchParams(noteQueryUrl(daily)).get("note")).toBe(daily);
+
+    const tricky = "A & B/C#1?x=1+2%3.md";
+    expect(noteQueryUrl(tricky)).toBe("?note=A%20%26%20B/C%231%3Fx%3D1%2B2%253.md");
+    expect(new URLSearchParams(noteQueryUrl(tricky)).get("note")).toBe(tricky);
   });
 
   it("disables Vim mode on mobile regardless of vault config or saved preference", () => {
