@@ -895,30 +895,6 @@ button {
   box-shadow: var(--shadow-sm);
 }
 
-.pill-toggle {
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pill-toggle:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-}
-
-.pill-toggle.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 /* --- Banners --- */
 .banner {
   display: flex;
@@ -1917,6 +1893,7 @@ details.callout > summary.callout-title {
 
 .settings-modal {
   max-width: 460px;
+  overflow-y: auto;
 }
 
 .settings-header {
@@ -1974,6 +1951,77 @@ details.callout > summary.callout-title {
   font-family: var(--font-mono);
   color: var(--text-primary);
   word-break: break-all;
+}
+
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.settings-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.settings-toggle-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.settings-toggle-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.toggle-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-active);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.toggle-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+}
+
+.toggle-switch:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle-switch:checked::after {
+  transform: translateX(16px);
+  background: #ffffff;
+}
+
+.toggle-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .settings-error {
@@ -2082,8 +2130,7 @@ details.callout > summary.callout-title {
   }
 
   .mode-split,
-  .mode-label,
-  .hide-mobile {
+  .mode-label {
     display: none;
   }
 
@@ -2156,7 +2203,6 @@ details.callout > summary.callout-title {
 
   .title-folder,
   .status-pill.is-saved,
-  .pill-toggle,
   .topbar-theme-btn {
     display: none;
   }
