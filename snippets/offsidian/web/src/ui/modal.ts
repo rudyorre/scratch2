@@ -657,11 +657,16 @@ export interface SettingsSavePayload {
   folder: string;
   format: string;
   template: string;
+  vimMode: boolean;
+  showLineNumber: boolean;
 }
 
 export interface SettingsDialogOptions {
   configs: DailyNoteConfig[];
   activeVault: string;
+  vimMode: boolean;
+  showLineNumber: boolean;
+  hideVimOption?: boolean;
   onSave: (payload: SettingsSavePayload) => Promise<void>;
 }
 
@@ -755,6 +760,54 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
     previewPath.className = "settings-preview-path";
     previewBox.append(previewLabel, previewPath);
 
+    // Editor section
+    const editorHeading = document.createElement("div");
+    editorHeading.className = "settings-section-title";
+    editorHeading.textContent = "Editor";
+
+    const createToggleRow = (
+      name: string,
+      labelText: string,
+      hintText: string,
+      checked: boolean,
+    ): { row: HTMLLabelElement; input: HTMLInputElement } => {
+      const row = document.createElement("label");
+      row.className = "settings-toggle";
+
+      const textWrap = document.createElement("span");
+      textWrap.className = "settings-toggle-text";
+      const labelEl = document.createElement("span");
+      labelEl.className = "settings-toggle-label";
+      labelEl.textContent = labelText;
+      const hintEl = document.createElement("span");
+      hintEl.className = "settings-toggle-hint";
+      hintEl.textContent = hintText;
+      textWrap.append(labelEl, hintEl);
+
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("role", "switch");
+      input.className = "toggle-switch";
+      input.name = name;
+      input.checked = checked;
+
+      row.append(textWrap, input);
+      return { row, input };
+    };
+
+    const vimToggle = createToggleRow(
+      "vimMode",
+      "Vim keybindings",
+      "Use modal Vim editing inside the markdown editor.",
+      opts.vimMode,
+    );
+    const lineNumToggle = createToggleRow(
+      "showLineNumber",
+      "Line numbers",
+      "Display line numbers in the editor gutter.",
+      opts.showLineNumber,
+    );
+
     const errorEl = document.createElement("div");
     errorEl.className = "settings-error is-hidden";
     errorEl.setAttribute("role", "alert");
@@ -784,6 +837,9 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
       templateLabel,
       templateInput,
       previewBox,
+      editorHeading,
+      ...(opts.hideVimOption ? [] : [vimToggle.row]),
+      lineNumToggle.row,
       errorEl,
       actions,
     );
@@ -874,6 +930,8 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
           folder,
           format,
           template: templateInput.value.trim(),
+          vimMode: opts.hideVimOption ? opts.vimMode : vimToggle.input.checked,
+          showLineNumber: lineNumToggle.input.checked,
         });
         finish(true);
       } catch (err) {

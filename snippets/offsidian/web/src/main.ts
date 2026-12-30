@@ -190,8 +190,6 @@ class VaultApp {
   private excalidrawCardEl!: HTMLElement;
   private assetViewEl!: HTMLElement;
   private welcomeViewEl!: HTMLElement;
-  private vimBtn!: HTMLButtonElement;
-  private lineNumBtn!: HTMLButtonElement;
   private dailyBtn!: HTMLButtonElement;
   private themeBtn!: HTMLButtonElement;
   private settingsBtn!: HTMLButtonElement;
@@ -491,23 +489,6 @@ class VaultApp {
       this.viewModeBtns.set(def.mode, btn);
     }
 
-    // Vim toggle (desktop only)
-    this.vimBtn = document.createElement("button");
-    this.vimBtn.type = "button";
-    this.vimBtn.className = "pill-toggle hide-mobile";
-    this.vimBtn.hidden = isMobileDevice();
-    this.vimBtn.textContent = "VIM";
-    this.vimBtn.title = "Toggle Vim keybindings";
-    this.vimBtn.addEventListener("click", () => this.toggleVimMode());
-
-    // Line numbers toggle
-    this.lineNumBtn = document.createElement("button");
-    this.lineNumBtn.type = "button";
-    this.lineNumBtn.className = "pill-toggle hide-mobile";
-    this.lineNumBtn.textContent = "#";
-    this.lineNumBtn.title = "Toggle line numbers";
-    this.lineNumBtn.addEventListener("click", () => this.toggleLineNumbers());
-
     // Theme toggle
     this.themeBtn = document.createElement("button");
     this.themeBtn.type = "button";
@@ -539,8 +520,6 @@ class VaultApp {
       this.dailyBtn,
       qsBtn,
       modeGroup,
-      this.vimBtn,
-      this.lineNumBtn,
       this.themeBtn,
       this.settingsBtn,
       this.infoBtn,
@@ -691,12 +670,6 @@ class VaultApp {
   }
 
   private syncToolbarControls(): void {
-    this.vimBtn.classList.toggle("is-active", this.vimMode);
-    this.vimBtn.setAttribute("aria-pressed", String(this.vimMode));
-
-    this.lineNumBtn.classList.toggle("is-active", this.showLineNumber);
-    this.lineNumBtn.setAttribute("aria-pressed", String(this.showLineNumber));
-
     this.themeBtn.innerHTML = this.theme === "dark" ? icons.sun : icons.moon;
     this.themeBtn.title = this.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
     this.sidebar.setTheme(this.theme);
@@ -1525,6 +1498,9 @@ class VaultApp {
     await openSettingsDialog({
       configs,
       activeVault: this.activeVault,
+      vimMode: this.vimMode,
+      showLineNumber: this.showLineNumber,
+      hideVimOption: isMobileDevice(),
       onSave: async (payload) => {
         const prevVault = this.activeVault;
         const existing = configs.find((c) => c.vault === payload.activeVault);
@@ -1548,6 +1524,28 @@ class VaultApp {
           void this.refreshGitStatus();
         }
 
+        const vimChanged = payload.vimMode !== this.vimMode;
+        if (vimChanged) {
+          this.vimMode = payload.vimMode;
+          this.editor.setVimMode(this.vimMode);
+          try {
+            window.localStorage.setItem(STORAGE_VIM, String(this.vimMode));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+
+        const lineNumChanged = payload.showLineNumber !== this.showLineNumber;
+        if (lineNumChanged) {
+          this.showLineNumber = payload.showLineNumber;
+          this.editor.setLineNumbers(this.showLineNumber);
+          try {
+            window.localStorage.setItem(STORAGE_LINENUM, String(this.showLineNumber));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+
         this.activeVault = payload.activeVault;
         try {
           window.localStorage.setItem(STORAGE_ACTIVE_VAULT, this.activeVault);
@@ -1556,7 +1554,7 @@ class VaultApp {
         }
         this.applyVaultScope();
 
-        if (dailyChanged) {
+        if (dailyChanged || vimChanged || lineNumChanged) {
           showToast("Settings saved", "success");
         } else if (prevVault !== this.activeVault) {
           const label = this.getActiveVaultConfig().label;
@@ -1609,8 +1607,8 @@ class VaultApp {
       },
       {
         title: "Settings",
-        subtitle: "Active vault & Daily Notes configuration",
-        keywords: "settings preferences config vault subvault daily notes",
+        subtitle: "Vault, Daily Notes & Editor preferences",
+        keywords: "settings preferences config vault subvault daily notes vim line numbers editor",
         icon: icons.settings,
         onSelect: () => void this.openSettings(),
       },
@@ -1703,29 +1701,6 @@ class VaultApp {
     const order: ViewMode[] = ["edit", "split", "preview"];
     const next = order[(order.indexOf(this.viewMode) + 1) % order.length];
     this.setViewMode(next);
-  }
-
-  private toggleVimMode(): void {
-    this.vimMode = !this.vimMode;
-    this.editor.setVimMode(this.vimMode);
-    try {
-      window.localStorage.setItem(STORAGE_VIM, String(this.vimMode));
-    } catch {
-      // Ignore
-    }
-    this.syncToolbarControls();
-    showToast(`Vim mode ${this.vimMode ? "enabled" : "disabled"}`, "info", 1600);
-  }
-
-  private toggleLineNumbers(): void {
-    this.showLineNumber = !this.showLineNumber;
-    this.editor.setLineNumbers(this.showLineNumber);
-    try {
-      window.localStorage.setItem(STORAGE_LINENUM, String(this.showLineNumber));
-    } catch {
-      // Ignore
-    }
-    this.syncToolbarControls();
   }
 
   private toggleTheme(): void {

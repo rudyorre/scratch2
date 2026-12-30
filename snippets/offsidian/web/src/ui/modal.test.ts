@@ -116,10 +116,12 @@ describe("Quick Switcher modal", () => {
     await expect(promise).resolves.toBe("Projects");
   });
 
-  it("loads vault daily-notes fields, updates live preview, and submits from openSettingsDialog", async () => {
+  it("loads vault daily-notes fields, updates live preview, and submits editor toggles from openSettingsDialog", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     const promise = openSettingsDialog({
       activeVault: "",
+      vimMode: true,
+      showLineNumber: true,
       configs: [
         {
           vault: "",
@@ -146,10 +148,14 @@ describe("Quick Switcher modal", () => {
     const select = document.querySelector<HTMLSelectElement>('select[name="activeVault"]')!;
     const pathInput = document.querySelector<HTMLInputElement>('input[name="dailyPath"]')!;
     const preview = document.querySelector<HTMLElement>(".settings-preview-path")!;
+    const vimInput = document.querySelector<HTMLInputElement>('input[name="vimMode"]')!;
+    const lineNumInput = document.querySelector<HTMLInputElement>('input[name="showLineNumber"]')!;
 
-    // Defaults to root vault
+    // Defaults to root vault and initial editor settings
     expect(select.value).toBe("");
     expect(pathInput.value).toBe("YYYY-MM-DD");
+    expect(vimInput.checked).toBe(true);
+    expect(lineNumInput.checked).toBe(true);
 
     // Switching vault loads that sub-vault's combined path format
     select.value = "GoogleX";
@@ -164,6 +170,10 @@ describe("Quick Switcher modal", () => {
     pathInput.dispatchEvent(new Event("input"));
     expect(preview.textContent).toMatch(/^Daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-\w+\.md$/);
 
+    // Toggle editor switches
+    vimInput.checked = false;
+    lineNumInput.checked = false;
+
     document.querySelector<HTMLFormElement>(".settings-form")!.dispatchEvent(
       new Event("submit", { cancelable: true }),
     );
@@ -174,6 +184,49 @@ describe("Quick Switcher modal", () => {
       folder: "Daily",
       format: "YYYY/MM/YYYY-MM-DD-dddd",
       template: "",
+      vimMode: false,
+      showLineNumber: false,
+    });
+  });
+
+  it("hides Vim keybindings toggle on mobile while preserving vimMode and showing line numbers", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const promise = openSettingsDialog({
+      activeVault: "",
+      vimMode: false,
+      showLineNumber: true,
+      hideVimOption: true,
+      configs: [
+        {
+          vault: "",
+          label: "vault",
+          enabled: true,
+          folder: "",
+          format: "YYYY-MM-DD",
+          template: "",
+          hasCustomConfig: false,
+        },
+      ],
+      onSave,
+    });
+
+    expect(document.querySelector('input[name="vimMode"]')).toBeNull();
+    const lineNumInput = document.querySelector<HTMLInputElement>('input[name="showLineNumber"]')!;
+    expect(lineNumInput.checked).toBe(true);
+    lineNumInput.checked = false;
+
+    document.querySelector<HTMLFormElement>(".settings-form")!.dispatchEvent(
+      new Event("submit", { cancelable: true }),
+    );
+
+    await expect(promise).resolves.toBe(true);
+    expect(onSave).toHaveBeenCalledWith({
+      activeVault: "",
+      folder: "",
+      format: "YYYY-MM-DD",
+      template: "",
+      vimMode: false,
+      showLineNumber: false,
     });
   });
 });
