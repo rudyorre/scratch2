@@ -147,7 +147,7 @@ function hasPathInTree(nodes: TreeNode[], target: string): boolean {
   return false;
 }
 
-class VaultApp {
+export class VaultApp {
   private config: VaultConfig = { ...DEFAULT_CONFIG };
   private authStatus: AuthStatus | null = null;
   private files: FileEntry[] = [];
@@ -174,6 +174,7 @@ class VaultApp {
   private previewTimer: number | null = null;
   private saveInFlight: Promise<boolean> | null = null;
   private closeQuickSwitcher: (() => void) | null = null;
+  private settingsOpen = false;
 
   // DOM & Components
   private appEl!: HTMLElement;
@@ -268,6 +269,10 @@ class VaultApp {
     card.append(h1, p, retry);
     wrap.appendChild(card);
     this.root.appendChild(wrap);
+  }
+
+  destroy(): void {
+    this.teardown();
   }
 
   private teardown(): void {
@@ -464,6 +469,7 @@ class VaultApp {
     qsBtn.title = "Quick Switcher (⌘K)";
     qsBtn.setAttribute("aria-label", "Quick Switcher");
     qsBtn.innerHTML = icons.command;
+    qsBtn.addEventListener("mousedown", (e) => e.preventDefault());
     qsBtn.addEventListener("click", () => this.openSwitcher());
 
     // View mode segmented control
@@ -504,6 +510,7 @@ class VaultApp {
     this.settingsBtn.title = "Settings (⌘,)";
     this.settingsBtn.setAttribute("aria-label", "Settings");
     this.settingsBtn.innerHTML = icons.settings;
+    this.settingsBtn.addEventListener("mousedown", (e) => e.preventDefault());
     this.settingsBtn.addEventListener("click", () => void this.openSettings());
 
     // Info drawer toggle
@@ -1493,75 +1500,102 @@ class VaultApp {
     this.dailyBtn.title = `Today's daily note (${activeCfg.label}) (⌘⇧D)`;
   }
 
+  private isEditorVisible(): boolean {
+    return (
+      this.currentNote !== null &&
+      this.viewMode !== "preview" &&
+      !(isExcalidrawNote(this.currentNote) && !this.excalidrawRawMode)
+    );
+  }
+
+  private restoreEditorFocus(): void {
+    if (this.isEditorVisible()) {
+      this.editor.focus();
+    }
+  }
+
   private async openSettings(): Promise<void> {
+    if (this.settingsOpen) return;
+    if (this.closeQuickSwitcher) {
+      this.closeQuickSwitcher();
+    }
+    const restoreFocus = this.editor.hasFocus();
+    this.settingsOpen = true;
     const configs = this.getAllVaultConfigs();
-    await openSettingsDialog({
-      configs,
-      activeVault: this.activeVault,
-      vimMode: this.vimMode,
-      showLineNumber: this.showLineNumber,
-      hideVimOption: isMobileDevice(),
-      onSave: async (payload) => {
-        const prevVault = this.activeVault;
-        const existing = configs.find((c) => c.vault === payload.activeVault);
-        const normFolder = payload.folder.trim().replace(/^\/+|\/+$/g, "");
-        const normFormat = payload.format.trim() || "YYYY-MM-DD";
-        const normTemplate = payload.template.trim().replace(/^\/+/, "");
-        const dailyChanged =
-          !existing ||
-          existing.folder !== normFolder ||
-          existing.format !== normFormat ||
-          existing.template !== normTemplate;
+    try {
+      await openSettingsDialog({
+        configs,
+        activeVault: this.activeVault,
+        vimMode: this.vimMode,
+        showLineNumber: this.showLineNumber,
+        hideVimOption: isMobileDevice(),
+        onSave: async (payload) => {
+          const prevVault = this.activeVault;
+          const existing = configs.find((c) => c.vault === payload.activeVault);
+          const normFolder = payload.folder.trim().replace(/^\/+|\/+$/g, "");
+          const normFormat = payload.format.trim() || "YYYY-MM-DD";
+          const normTemplate = payload.template.trim().replace(/^\/+/, "");
+          const dailyChanged =
+            !existing ||
+            existing.folder !== normFolder ||
+            existing.format !== normFormat ||
+            existing.template !== normTemplate;
 
-        if (dailyChanged) {
-          const res = await api.saveDailyNoteConfig({
-            vault: payload.activeVault,
-            folder: normFolder,
-            format: normFormat,
-            template: normTemplate,
-          });
-          this.config.dailyNotes = res.dailyNotes;
-          void this.refreshGitStatus();
-        }
+          if (dailyChanged) {
+            const res = await api.saveDailyNoteConfig({
+              vault: payload.activeVault,
+              folder: normFolder,
+              format: normFormat,
+              template: normTemplate,
+            });
+            this.config.dailyNotes = res.dailyNotes;
+            void this.refreshGitStatus();
+          }
 
-        const vimChanged = payload.vimMode !== this.vimMode;
-        if (vimChanged) {
-          this.vimMode = payload.vimMode;
-          this.editor.setVimMode(this.vimMode);
+          const vimChanged = payload.vimMode !== this.vimMode;
+          if (vimChanged) {
+            this.vimMode = payload.vimMode;
+            this.editor.setVimMode(this.vimMode);
+            try {
+              window.localStorage.setItem(STORAGE_VIM, String(this.vimMode));
+            } catch {
+              // Ignore storage errors
+            }
+          }
+
+          const lineNumChanged = payload.showLineNumber !== this.showLineNumber;
+          if (lineNumChanged) {
+            this.showLineNumber = payload.showLineNumber;
+            this.editor.setLineNumbers(this.showLineNumber);
+            try {
+              window.localStorage.setItem(STORAGE_LINENUM, String(this.showLineNumber));
+            } catch {
+              // Ignore storage errors
+            }
+          }
+
+          this.activeVault = payload.activeVault;
           try {
-            window.localStorage.setItem(STORAGE_VIM, String(this.vimMode));
+            window.localStorage.setItem(STORAGE_ACTIVE_VAULT, this.activeVault);
           } catch {
             // Ignore storage errors
           }
-        }
+          this.applyVaultScope();
 
-        const lineNumChanged = payload.showLineNumber !== this.showLineNumber;
-        if (lineNumChanged) {
-          this.showLineNumber = payload.showLineNumber;
-          this.editor.setLineNumbers(this.showLineNumber);
-          try {
-            window.localStorage.setItem(STORAGE_LINENUM, String(this.showLineNumber));
-          } catch {
-            // Ignore storage errors
+          if (dailyChanged || vimChanged || lineNumChanged) {
+            showToast("Settings saved", "success");
+          } else if (prevVault !== this.activeVault) {
+            const label = this.getActiveVaultConfig().label;
+            showToast(`Switched vault to ${label}`, "info", 2000);
           }
-        }
-
-        this.activeVault = payload.activeVault;
-        try {
-          window.localStorage.setItem(STORAGE_ACTIVE_VAULT, this.activeVault);
-        } catch {
-          // Ignore storage errors
-        }
-        this.applyVaultScope();
-
-        if (dailyChanged || vimChanged || lineNumChanged) {
-          showToast("Settings saved", "success");
-        } else if (prevVault !== this.activeVault) {
-          const label = this.getActiveVaultConfig().label;
-          showToast(`Switched vault to ${label}`, "info", 2000);
-        }
-      },
-    });
+        },
+      });
+    } finally {
+      this.settingsOpen = false;
+    }
+    if (restoreFocus) {
+      this.restoreEditorFocus();
+    }
   }
 
   private async handleOpenDailyNote(explicitVault?: string): Promise<void> {
@@ -1616,11 +1650,13 @@ class VaultApp {
   }
 
   private openSwitcher(): void {
+    if (this.settingsOpen) return;
     if (this.closeQuickSwitcher) {
       this.closeQuickSwitcher();
       this.closeQuickSwitcher = null;
       return;
     }
+    const restoreFocus = this.editor.hasFocus();
     this.closeQuickSwitcher = openQuickSwitcher({
       initialFiles: scopeFilesToVault(this.files, this.activeVault),
       vaultPrefix: this.activeVault || undefined,
@@ -1633,6 +1669,9 @@ class VaultApp {
       },
       onClose: () => {
         this.closeQuickSwitcher = null;
+        if (restoreFocus) {
+          this.restoreEditorFocus();
+        }
       },
     });
   }

@@ -880,6 +880,13 @@ export class NoteEditor {
     this.view.focus();
   }
 
+  hasFocus(): boolean {
+    return (
+      this.view.hasFocus ||
+      (document.activeElement !== null && this.view.dom.contains(document.activeElement))
+    );
+  }
+
   focus(): void {
     this.view.focus();
   }

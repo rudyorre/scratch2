@@ -317,13 +317,17 @@ export function openQuickSwitcher(opts: QuickSwitcherOptions): () => void {
       }
     } else if (e.key === "Enter") {
       e.preventDefault();
+      e.stopPropagation();
       const target = items[selectedIdx];
       if (target) activate(target);
     }
   };
 
   backdrop.addEventListener("mousedown", (e) => {
-    if (e.target === backdrop) close();
+    if (e.target === backdrop) {
+      e.preventDefault();
+      close();
+    }
   });
   window.addEventListener("keydown", onKeydown, true);
 
@@ -911,7 +915,10 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
       if (!saving) finish(false);
     });
     backdrop.addEventListener("mousedown", (e) => {
-      if (e.target === backdrop && !saving) finish(false);
+      if (e.target === backdrop && !saving) {
+        e.preventDefault();
+        finish(false);
+      }
     });
 
     form.addEventListener("submit", async (e) => {
