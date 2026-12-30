@@ -1,0 +1,25 @@
+# Install to ~/.config/systemd/user/offsidian.service
+# Secrets & flags live in ~/.config/offsidian/env (chmod 600).
+# Enable with:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now offsidian
+#   loginctl enable-linger "$USER"
+
+[Unit]
+Description=offsidian Obsidian-compatible vault server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/offsidian/env
+ExecStart=%h/.local/bin/offsidian serve
+WorkingDirectory=%h
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target
