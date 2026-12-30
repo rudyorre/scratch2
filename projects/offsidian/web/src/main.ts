@@ -1,14 +1,16 @@
 import "./styles.css";
-import { ApiError, api, assetUrl, setUnauthorizedHandler } from "./api";
+import { ApiError, api, assetUrl, noteQueryUrl, setUnauthorizedHandler } from "./api";
 import {
-  detectSubvaultForPath,
   formatLocalDate,
   formatLocalTime,
   previewDailyNotePath,
-  sortDailyVaultChoices,
+  resolveActiveVault,
+  scopeFilesToVault,
+  scopeTreeToVault,
 } from "./daily";
 import { NoteEditor, resolveInitialVimMode } from "./editor";
 import { icons } from "./icons";
+import { SaveStatusController, type SaveStatusView } from "./saveStatus";
 import {
   escapeHtml,
   extractExcalidrawTextPreview,
@@ -30,10 +32,10 @@ import type {
 import { renderAuthView } from "./ui/auth";
 import { InfoDrawer } from "./ui/info";
 import {
-  openChoiceDialog,
   openConfirmDialog,
   openPromptDialog,
   openQuickSwitcher,
+  openSettingsDialog,
   type QuickSwitcherAction,
 } from "./ui/modal";
 import { PreviewPane } from "./ui/preview";
@@ -45,6 +47,7 @@ const STORAGE_VIM = "offsidian.vimMode";
 const STORAGE_LINENUM = "offsidian.showLineNumber";
 const STORAGE_VIEW = "offsidian.viewMode";
 const STORAGE_LAST_NOTE = "offsidian.lastNote";
+const STORAGE_ACTIVE_VAULT = "offsidian.activeVault";
 const AUTOSAVE_DEBOUNCE_MS = 800;
 const PREVIEW_DEBOUNCE_MS = 120;
 
@@ -163,6 +166,7 @@ class VaultApp {
   private vimMode = true;
   private showLineNumber = true;
   private viewMode: ViewMode = "split";
+  private activeVault = "";
   private sidebarOpen = !isMobileViewport();
   private infoOpen = false;
 
@@ -190,6 +194,7 @@ class VaultApp {
   private lineNumBtn!: HTMLButtonElement;
   private dailyBtn!: HTMLButtonElement;
   private themeBtn!: HTMLButtonElement;
+  private settingsBtn!: HTMLButtonElement;
   private infoBtn!: HTMLButtonElement;
   private viewModeBtns = new Map<ViewMode, HTMLButtonElement>();
   private mobileMediaQuery: MediaQueryList | null = null;
@@ -199,6 +204,7 @@ class VaultApp {
   private infoDrawer!: InfoDrawer;
   private editor!: NoteEditor;
   private preview!: PreviewPane;
+  private saveStatus = new SaveStatusController((view) => this.renderSaveStatus(view));
   private keydownBound = (e: KeyboardEvent) => this.handleGlobalKeydown(e);
   private popstateBound = () => void this.handlePopState();
   private beforeUnloadBound = (e: BeforeUnloadEvent) => {
@@ -269,6 +275,7 @@ class VaultApp {
   private teardown(): void {
     if (this.autosaveTimer !== null) window.clearTimeout(this.autosaveTimer);
     if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
+    this.saveStatus.destroy();
     if (this.closeQuickSwitcher) {
       this.closeQuickSwitcher();
       this.closeQuickSwitcher = null;
@@ -293,6 +300,11 @@ class VaultApp {
     }
 
     document.title = this.config.vaultName ? `${this.config.vaultName} — offsidian` : "offsidian";
+
+    this.activeVault = resolveActiveVault(
+      this.config.dailyNotes ?? [],
+      window.localStorage.getItem(STORAGE_ACTIVE_VAULT),
+    );
 
     const storedTheme = window.localStorage.getItem(STORAGE_THEME);
     this.theme =
@@ -334,14 +346,17 @@ class VaultApp {
 
     await Promise.all([this.refreshVaultData(), this.refreshGitStatus()]);
 
-    // Open initial note from URL ?note=..., localStorage, README.md, or first note
+    // Open initial note from URL ?note=..., localStorage, README.md, or first note in active vault
+    const scopedTree = scopeTreeToVault(this.tree, this.activeVault);
     const urlNote = new URLSearchParams(window.location.search).get("note");
     const lastNote = window.localStorage.getItem(STORAGE_LAST_NOTE);
+    const readmeCandidate = this.activeVault ? `${this.activeVault}/README.md` : "README.md";
     const initialPath =
       (urlNote && hasPathInTree(this.tree, urlNote) ? urlNote : null) ??
       (urlNote || null) ??
       (lastNote && hasPathInTree(this.tree, lastNote) ? lastNote : null) ??
-      (hasPathInTree(this.tree, "README.md") ? "README.md" : null) ??
+      (hasPathInTree(this.tree, readmeCandidate) ? readmeCandidate : null) ??
+      firstMarkdownPath(scopedTree) ??
       firstMarkdownPath(this.tree);
 
     if (initialPath) {
@@ -378,8 +393,8 @@ class VaultApp {
       onOpenNote: (path, line) => void this.openNote(path, { line }),
       onOpenAsset: (path) => this.openAsset(path),
       onOpenDailyNote: () => void this.handleOpenDailyNote(),
-      onNewNote: (folder) => void this.promptNewNote(folder),
-      onNewFolder: (folder) => void this.promptNewFolder(folder),
+      onNewNote: (folder) => void this.promptNewNote(folder ?? (this.activeVault || undefined)),
+      onNewFolder: (folder) => void this.promptNewFolder(folder ?? (this.activeVault || undefined)),
       onRename: (path, isDir) => void this.promptRename(path, isDir),
       onDelete: (path, isDir) => void this.promptDelete(path, isDir),
       onRefresh: () => void this.refreshAll(),
@@ -501,6 +516,15 @@ class VaultApp {
     this.themeBtn.setAttribute("aria-label", "Toggle theme");
     this.themeBtn.addEventListener("click", () => this.toggleTheme());
 
+    // Settings button
+    this.settingsBtn = document.createElement("button");
+    this.settingsBtn.type = "button";
+    this.settingsBtn.className = "icon-btn";
+    this.settingsBtn.title = "Settings (⌘,)";
+    this.settingsBtn.setAttribute("aria-label", "Settings");
+    this.settingsBtn.innerHTML = icons.settings;
+    this.settingsBtn.addEventListener("click", () => void this.openSettings());
+
     // Info drawer toggle
     this.infoBtn = document.createElement("button");
     this.infoBtn.type = "button";
@@ -518,6 +542,7 @@ class VaultApp {
       this.vimBtn,
       this.lineNumBtn,
       this.themeBtn,
+      this.settingsBtn,
       this.infoBtn,
     );
     header.append(leftGroup, rightGroup);
@@ -705,25 +730,28 @@ class VaultApp {
     this.excalidrawBannerEl.classList.toggle("is-hidden", !isExcRaw);
     this.assetViewEl.classList.toggle("is-hidden", !isAsset);
     this.welcomeViewEl.classList.toggle("is-hidden", isNote || isAsset);
-    this.statusPillEl.classList.toggle("is-hidden", !isNote || isExcSafe);
+    this.statusPillEl.classList.toggle(
+      "is-hidden",
+      !isNote || isExcSafe || !this.saveStatus.isVisible(),
+    );
     this.conflictBannerEl.classList.toggle("is-hidden", this.saveState !== "conflict");
   }
 
   private setSaveState(state: SaveState): void {
     this.saveState = state;
-    this.statusPillEl.className = `status-pill is-${state}`;
-    if (!this.currentNote || (isExcalidrawNote(this.currentNote) && !this.excalidrawRawMode)) {
-      this.statusPillEl.classList.add("is-hidden");
-    }
-    const labels: Record<SaveState, string> = {
-      saved: "Saved",
-      unsaved: "Unsaved",
-      saving: "Saving…",
-      conflict: "Conflict",
-      error: "Save failed",
-    };
-    this.statusPillEl.textContent = labels[state];
-    this.conflictBannerEl.classList.toggle("is-hidden", state !== "conflict");
+    this.saveStatus.setState(state);
+  }
+
+  private renderSaveStatus(view: SaveStatusView): void {
+    if (!this.statusPillEl) return;
+    const isNoteSurface =
+      this.currentNote !== null &&
+      !(isExcalidrawNote(this.currentNote) && !this.excalidrawRawMode);
+    this.statusPillEl.className = `status-pill is-${view.state}`;
+    this.statusPillEl.classList.toggle("is-hidden", !isNoteSurface || !view.visible);
+    this.statusPillEl.textContent = view.label;
+    this.statusPillEl.title = view.title;
+    this.conflictBannerEl.classList.toggle("is-hidden", view.state !== "conflict");
   }
 
   private async refreshVaultData(): Promise<void> {
@@ -734,7 +762,7 @@ class VaultApp {
     if (treeRes) {
       this.tree = treeRes.root ?? [];
       this.noteCount = treeRes.noteCount ?? 0;
-      this.sidebar.setTree(this.tree);
+      this.applyVaultScope();
     }
     if (filesRes) {
       this.files = filesRes.files ?? [];
@@ -823,7 +851,7 @@ class VaultApp {
         // Ignore storage errors
       }
       if (opts.pushHistory !== false) {
-        const nextUrl = `?note=${encodeURIComponent(note.path)}`;
+        const nextUrl = noteQueryUrl(note.path);
         if (window.location.search !== nextUrl) {
           window.history.pushState({ note: note.path }, "", nextUrl);
         }
@@ -982,6 +1010,7 @@ class VaultApp {
     this.currentAssetPath = null;
     this.titleEl.textContent = this.config.vaultName || "offsidian";
     this.infoDrawer.render(null);
+    this.setSaveState("saved");
 
     this.welcomeViewEl.innerHTML = "";
     const box = document.createElement("div");
@@ -1023,15 +1052,15 @@ class VaultApp {
 
   private renderTitle(path: string): void {
     const clean = path.replace(/\.md$/i, "");
-    const idx = clean.lastIndexOf("/");
+    const parts = clean.split("/");
     this.titleEl.innerHTML = "";
-    if (idx !== -1) {
+    if (parts.length > 1) {
       const folder = document.createElement("span");
       folder.className = "title-folder";
-      folder.textContent = `${clean.slice(0, idx)} / `;
+      folder.textContent = `${parts.slice(0, -1).join(" / ")} / `;
       const name = document.createElement("span");
       name.className = "title-name";
-      name.textContent = clean.slice(idx + 1);
+      name.textContent = parts[parts.length - 1];
       this.titleEl.append(folder, name);
     } else {
       const name = document.createElement("span");
@@ -1451,7 +1480,7 @@ class VaultApp {
     await this.start("Signed out.");
   }
 
-  private getEnabledDailyNoteConfigs(): DailyNoteConfig[] {
+  private getAllVaultConfigs(): DailyNoteConfig[] {
     const configs = this.config.dailyNotes ?? [];
     if (configs.length === 0) {
       return [
@@ -1466,55 +1495,76 @@ class VaultApp {
         },
       ];
     }
-    return sortDailyVaultChoices(configs);
+    return configs;
+  }
+
+  private getActiveVaultConfig(): DailyNoteConfig {
+    const configs = this.getAllVaultConfigs();
+    return configs.find((c) => c.vault === this.activeVault) ?? configs[0];
+  }
+
+  private applyVaultScope(): void {
+    this.sidebar.setTree(scopeTreeToVault(this.tree, this.activeVault));
+    const activeCfg = this.getActiveVaultConfig();
+    document.title = activeCfg.label ? `${activeCfg.label} — offsidian` : "offsidian";
+    this.updateDailyButtonTooltip();
   }
 
   private updateDailyButtonTooltip(): void {
     if (!this.dailyBtn) return;
-    const enabled = this.getEnabledDailyNoteConfigs();
-    const activePath = this.currentNote?.path ?? this.currentAssetPath;
-    const subvault = detectSubvaultForPath(enabled, activePath);
-    if (subvault) {
-      this.dailyBtn.title = `Today's daily note (${subvault.label}) (⌘⇧D)`;
-    } else if (enabled.length > 1) {
-      this.dailyBtn.title = "Today's daily note — choose vault (⌘⇧D)";
-    } else {
-      this.dailyBtn.title = "Today's daily note (⌘⇧D)";
-    }
+    const activeCfg = this.getActiveVaultConfig();
+    this.dailyBtn.title = `Today's daily note (${activeCfg.label}) (⌘⇧D)`;
+  }
+
+  private async openSettings(): Promise<void> {
+    const configs = this.getAllVaultConfigs();
+    await openSettingsDialog({
+      configs,
+      activeVault: this.activeVault,
+      onSave: async (payload) => {
+        const prevVault = this.activeVault;
+        const existing = configs.find((c) => c.vault === payload.activeVault);
+        const normFolder = payload.folder.trim().replace(/^\/+|\/+$/g, "");
+        const normFormat = payload.format.trim() || "YYYY-MM-DD";
+        const normTemplate = payload.template.trim().replace(/^\/+/, "");
+        const dailyChanged =
+          !existing ||
+          existing.folder !== normFolder ||
+          existing.format !== normFormat ||
+          existing.template !== normTemplate;
+
+        if (dailyChanged) {
+          const res = await api.saveDailyNoteConfig({
+            vault: payload.activeVault,
+            folder: normFolder,
+            format: normFormat,
+            template: normTemplate,
+          });
+          this.config.dailyNotes = res.dailyNotes;
+          void this.refreshGitStatus();
+        }
+
+        this.activeVault = payload.activeVault;
+        try {
+          window.localStorage.setItem(STORAGE_ACTIVE_VAULT, this.activeVault);
+        } catch {
+          // Ignore storage errors
+        }
+        this.applyVaultScope();
+
+        if (dailyChanged) {
+          showToast("Settings saved", "success");
+        } else if (prevVault !== this.activeVault) {
+          const label = this.getActiveVaultConfig().label;
+          showToast(`Switched vault to ${label}`, "info", 2000);
+        }
+      },
+    });
   }
 
   private async handleOpenDailyNote(explicitVault?: string): Promise<void> {
-    if (explicitVault !== undefined) {
-      await this.openDailyNoteForVault(explicitVault);
-      return;
-    }
-
-    const enabled = this.getEnabledDailyNoteConfigs();
-    if (enabled.length <= 1) {
-      await this.openDailyNoteForVault(enabled[0]?.vault ?? "");
-      return;
-    }
-
-    const activePath = this.currentNote?.path ?? this.currentAssetPath;
-    const subvault = detectSubvaultForPath(enabled, activePath);
-    if (subvault) {
-      await this.openDailyNoteForVault(subvault.vault);
-      return;
-    }
-
-    const now = new Date();
-    const chosen = await openChoiceDialog({
-      title: "Today's Daily Note",
-      subtitle: "Select vault or sub-vault",
-      items: enabled.map((cfg) => ({
-        id: cfg.vault,
-        title: cfg.label,
-        subtitle: previewDailyNotePath(cfg, now),
-        icon: icons.calendar,
-      })),
-    });
-    if (chosen === null) return;
-    await this.openDailyNoteForVault(chosen);
+    const targetVault = explicitVault !== undefined ? explicitVault : this.activeVault;
+    await this.openDailyNoteForVault(targetVault);
   }
 
   private async openDailyNoteForVault(vaultName: string): Promise<void> {
@@ -1543,15 +1593,24 @@ class VaultApp {
   }
 
   private buildQuickSwitcherActions(): QuickSwitcherAction[] {
-    const enabled = this.getEnabledDailyNoteConfigs();
+    const activeCfg = this.getActiveVaultConfig();
     const now = new Date();
-    return enabled.map((cfg) => ({
-      title: enabled.length > 1 ? `Today's Daily Note (${cfg.label})` : "Today's Daily Note",
-      subtitle: previewDailyNotePath(cfg, now),
-      keywords: `daily today day journal ${cfg.label} ${cfg.vault}`,
-      icon: icons.calendar,
-      onSelect: () => void this.openDailyNoteForVault(cfg.vault),
-    }));
+    return [
+      {
+        title: `Today's Daily Note (${activeCfg.label})`,
+        subtitle: previewDailyNotePath(activeCfg, now),
+        keywords: `daily today day journal ${activeCfg.label} ${activeCfg.vault}`,
+        icon: icons.calendar,
+        onSelect: () => void this.openDailyNoteForVault(activeCfg.vault),
+      },
+      {
+        title: "Settings",
+        subtitle: "Active vault & Daily Notes configuration",
+        keywords: "settings preferences config vault subvault daily notes",
+        icon: icons.settings,
+        onSelect: () => void this.openSettings(),
+      },
+    ];
   }
 
   private openSwitcher(): void {
@@ -1561,7 +1620,8 @@ class VaultApp {
       return;
     }
     this.closeQuickSwitcher = openQuickSwitcher({
-      initialFiles: this.files,
+      initialFiles: scopeFilesToVault(this.files, this.activeVault),
+      vaultPrefix: this.activeVault || undefined,
       actions: this.buildQuickSwitcherActions(),
       onSelect: (path) => {
         void this.openNote(path);
@@ -1721,6 +1781,13 @@ class VaultApp {
       e.preventDefault();
       e.stopPropagation();
       this.cycleViewMode();
+      return;
+    }
+
+    if (key === "," && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      void this.openSettings();
     }
   }
 

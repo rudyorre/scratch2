@@ -59,6 +59,7 @@ func New(v *vault.Vault, idx *index.Index, authMgr *auth.Manager, gitClient *git
 	mux.HandleFunc("POST /api/note/rename", s.handleRenameNote)
 	mux.HandleFunc("POST /api/folder", s.handleCreateFolder)
 	mux.HandleFunc("POST /api/daily-note", s.handleDailyNote)
+	mux.HandleFunc("PUT /api/daily-note/config", s.handlePutDailyNoteConfig)
 
 	// Assets
 	mux.HandleFunc("GET /api/asset", s.handleGetAsset)
@@ -322,6 +323,31 @@ func (s *Server) handleDailyNote(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusCreated
 	}
 	writeJSON(w, status, res)
+}
+
+func (s *Server) handlePutDailyNoteConfig(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+	var req struct {
+		Vault    string `json:"vault"`
+		Folder   string `json:"folder"`
+		Format   string `json:"format"`
+		Template string `json:"template"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid json body", "bad_request")
+		return
+	}
+
+	updated, err := s.vault.SaveDailyNoteConfig(req.Vault, req.Folder, req.Format, req.Template)
+	if err != nil {
+		writeVaultError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"config":     updated,
+		"dailyNotes": s.vault.DailyNoteConfigs(),
+	})
 }
 
 func (s *Server) handleGetAsset(w http.ResponseWriter, r *http.Request) {

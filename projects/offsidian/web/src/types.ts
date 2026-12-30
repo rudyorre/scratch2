@@ -30,6 +30,11 @@ export interface DailyNoteResponse {
   created: boolean;
 }
 
+export interface SaveDailyNoteConfigResponse {
+  config: DailyNoteConfig;
+  dailyNotes: DailyNoteConfig[];
+}
+
 export interface VaultConfig {
   vaultName: string;
   vimMode: boolean;

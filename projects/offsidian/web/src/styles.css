@@ -105,7 +105,8 @@ body,
 }
 
 button,
-input {
+input,
+select {
   font-family: inherit;
   color: inherit;
 }
@@ -968,6 +969,50 @@ button {
 
 .workspace[data-view-mode="split"] .editor-pane {
   border-right: 1px solid var(--border);
+}
+
+/* --- Editor Link Tooltip --- */
+.cm-link-tooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.3;
+  max-width: min(420px, calc(100vw - 24px));
+}
+
+.cm-link-tooltip-action {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-link-tooltip-action:hover {
+  text-decoration: underline;
+}
+
+.cm-link-tooltip-hint {
+  color: var(--text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (pointer: coarse) {
+  .cm-link-tooltip-hint {
+    display: none;
+  }
 }
 
 .preview-pane {
@@ -1857,6 +1902,75 @@ details.callout > summary.callout-title {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
+}
+
+.settings-modal {
+  max-width: 460px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.settings-header .dialog-title {
+  margin: 0;
+}
+
+.settings-form {
+  gap: 8px;
+}
+
+.settings-section-title {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.settings-hint {
+  margin: -2px 0 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.settings-preview {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.settings-preview-label {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.settings-preview-path {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.settings-error {
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 12.5px;
 }
 
 /* --- Toasts --- */

@@ -305,4 +305,24 @@ func TestAPIDailyNoteSubvaultAware(t *testing.T) {
 	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "Projects/Daily/2026/12/2026-12-30-Wednesday.md") {
 		t.Fatalf("daily note missing from index: %d %s", rr.Code, rr.Body.String())
 	}
+
+	// PUT /api/daily-note/config updates root .obsidian/daily-notes.json
+	rr = do(http.MethodPut, "/api/daily-note/config", `{"vault":"","folder":"Daily","format":"YYYY/MM/YYYY-MM-DD-dddd","template":""}`)
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"folder":"Daily"`) {
+		t.Fatalf("PUT /api/daily-note/config = %d %s", rr.Code, rr.Body.String())
+	}
+
+	// New root daily note uses the updated config immediately
+	rr = do(http.MethodPost, "/api/daily-note", `{"vault":"","date":"2026-12-30"}`)
+	if rr.Code != http.StatusCreated || !strings.Contains(rr.Body.String(), `"Daily/2026/12/2026-12-30-Wednesday.md"`) {
+		t.Fatalf("POST /api/daily-note after config update = %d %s", rr.Code, rr.Body.String())
+	}
+
+	// Invalid folder rejected with 400; unknown vault rejected with 404
+	if rr := do(http.MethodPut, "/api/daily-note/config", `{"vault":"","folder":"../bad","format":"YYYY-MM-DD"}`); rr.Code != http.StatusBadRequest {
+		t.Fatalf("invalid folder = %d, want 400", rr.Code)
+	}
+	if rr := do(http.MethodPut, "/api/daily-note/config", `{"vault":"Missing","folder":"Daily","format":"YYYY-MM-DD"}`); rr.Code != http.StatusNotFound {
+		t.Fatalf("unknown vault = %d, want 404", rr.Code)
+	}
 }

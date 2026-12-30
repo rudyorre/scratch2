@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  combineDailyNotePath,
   detectSubvaultForPath,
   formatLocalDate,
   formatLocalTime,
   previewDailyNotePath,
+  resolveActiveVault,
+  scopeFilesToVault,
+  scopeTreeToVault,
   sortDailyVaultChoices,
+  splitDailyNotePath,
 } from "./daily";
-import type { DailyNoteConfig } from "./types";
+import type { DailyNoteConfig, FileEntry, TreeNode } from "./types";
 
 describe("Daily notes helpers", () => {
   const configs: DailyNoteConfig[] = [
@@ -58,5 +63,67 @@ describe("Daily notes helpers", () => {
   it("orders custom-configured sub-vaults first in picker choices", () => {
     const sorted = sortDailyVaultChoices(configs);
     expect(sorted.map((c) => c.label)).toEqual(["Projects", "vault", "Work"]);
+  });
+
+  it("defaults active vault to root and scopes tree/files to selected sub-vault", () => {
+    expect(resolveActiveVault(configs, null)).toBe("");
+    expect(resolveActiveVault(configs, "")).toBe("");
+    expect(resolveActiveVault(configs, "Projects")).toBe("Projects");
+    expect(resolveActiveVault(configs, "DeletedVault")).toBe("");
+
+    const tree: TreeNode[] = [
+      { name: "README.md", path: "README.md", type: "file" },
+      {
+        name: "Projects",
+        path: "Projects",
+        type: "dir",
+        children: [
+          { name: "Plan.md", path: "Projects/Plan.md", type: "file" },
+        ],
+      },
+    ];
+    expect(scopeTreeToVault(tree, "")).toBe(tree);
+    expect(scopeTreeToVault(tree, "Projects").map((n) => n.path)).toEqual(["Projects/Plan.md"]);
+    expect(scopeTreeToVault(tree, "Missing")).toEqual([]);
+
+    const files: FileEntry[] = [
+      { path: "README.md", name: "README.md", basename: "README", aliases: [], mtime: "" },
+      { path: "Projects/Plan.md", name: "Plan.md", basename: "Plan", aliases: [], mtime: "" },
+    ];
+    expect(scopeFilesToVault(files, "").length).toBe(2);
+    expect(scopeFilesToVault(files, "Projects").map((f) => f.path)).toEqual(["Projects/Plan.md"]);
+  });
+
+  it("splits and combines single daily-note path formats into Obsidian folder + format", () => {
+    expect(combineDailyNotePath({ folder: "Daily", format: "YYYY/MM/YYYY-MM-DD-dddd" })).toBe(
+      "Daily/YYYY/MM/YYYY-MM-DD-dddd",
+    );
+    expect(combineDailyNotePath({ folder: "", format: "YYYY-MM-DD" })).toBe("YYYY-MM-DD");
+
+    expect(splitDailyNotePath("Daily/YYYY/MM/YYYY-MM-DD-dddd")).toEqual({
+      folder: "Daily",
+      format: "YYYY/MM/YYYY-MM-DD-dddd",
+    });
+    expect(splitDailyNotePath("./YYYY/MM/YYYY-MM-DD-dddd")).toEqual({
+      folder: "",
+      format: "YYYY/MM/YYYY-MM-DD-dddd",
+    });
+    expect(splitDailyNotePath("/Journal/Personal/YYYY/MM/DD.md")).toEqual({
+      folder: "Journal/Personal",
+      format: "YYYY/MM/DD",
+    });
+    expect(splitDailyNotePath("YYYY-MM-DD")).toEqual({
+      folder: "",
+      format: "YYYY-MM-DD",
+    });
+    expect(splitDailyNotePath("Daily/")).toEqual({
+      folder: "Daily",
+      format: "YYYY-MM-DD",
+    });
+    // Preserves ../ so backend validation rejects traversal
+    expect(splitDailyNotePath("../escape/YYYY-MM-DD")).toEqual({
+      folder: "../escape",
+      format: "YYYY-MM-DD",
+    });
   });
 });

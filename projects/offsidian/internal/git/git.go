@@ -16,6 +16,16 @@ import (
 
 const defaultGitTimeout = 60 * time.Second
 
+// syncPathspecs keeps Status() and Sync() aligned so files Sync intentionally skips
+// (.trash/ and workspace*.json) don't leave the UI permanently reporting unsynced changes.
+var syncPathspecs = []string{
+	".",
+	":(exclude).trash",
+	":(exclude).trash/**",
+	":(exclude).obsidian/workspace*.json",
+	":(exclude)**/.obsidian/workspace*.json",
+}
+
 // ErrDisabled is returned when git operations are requested for a vault without .git.
 var ErrDisabled = errors.New("git is not enabled for this vault")
 
@@ -79,7 +89,8 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	out, err := c.run(ctx, "status", "--porcelain=v1", "-b")
+	statusArgs := append([]string{"status", "--porcelain=v1", "-b", "--"}, syncPathspecs...)
+	out, err := c.run(ctx, statusArgs...)
 	if err != nil {
 		return Status{}, fmt.Errorf("git status: %w", err)
 	}
@@ -130,13 +141,8 @@ func (c *Client) Sync(ctx context.Context, message string) (SyncResult, error) {
 	var logs []string
 
 	// Stage everything except workspace*.json (at root or nested sub-vaults) and .trash/.
-	if out, err := c.run(ctx,
-		"add", "-A", "--", ".",
-		":(exclude).trash",
-		":(exclude).trash/**",
-		":(exclude).obsidian/workspace*.json",
-		":(exclude)**/.obsidian/workspace*.json",
-	); err != nil {
+	addArgs := append([]string{"add", "-A", "--"}, syncPathspecs...)
+	if out, err := c.run(ctx, addArgs...); err != nil {
 		return SyncResult{}, fmt.Errorf("git add: %w", err)
 	} else if s := strings.TrimSpace(out); s != "" {
 		logs = append(logs, s)
