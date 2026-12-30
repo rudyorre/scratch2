@@ -144,28 +144,24 @@ describe("Quick Switcher modal", () => {
     });
 
     const select = document.querySelector<HTMLSelectElement>('select[name="activeVault"]')!;
-    const folderInput = document.querySelector<HTMLInputElement>('input[name="folder"]')!;
-    const formatInput = document.querySelector<HTMLInputElement>('input[name="format"]')!;
+    const pathInput = document.querySelector<HTMLInputElement>('input[name="dailyPath"]')!;
     const preview = document.querySelector<HTMLElement>(".settings-preview-path")!;
 
     // Defaults to root vault
     expect(select.value).toBe("");
-    expect(folderInput.value).toBe("");
+    expect(pathInput.value).toBe("YYYY-MM-DD");
 
-    // Switching vault loads that sub-vault's config
+    // Switching vault loads that sub-vault's combined path format
     select.value = "GoogleX";
     select.dispatchEvent(new Event("change"));
-    expect(folderInput.value).toBe("Daily");
-    expect(formatInput.value).toBe("YYYY/MM/YYYY-MM-DD-dddd");
+    expect(pathInput.value).toBe("Daily/YYYY/MM/YYYY-MM-DD-dddd");
     expect(preview.textContent).toMatch(/^GoogleX\/Daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-\w+\.md$/);
 
-    // Switch back to root and configure Daily + YYYY/MM/YYYY-MM-DD-dddd
+    // Switch back to root and enter single path format
     select.value = "";
     select.dispatchEvent(new Event("change"));
-    folderInput.value = "Daily";
-    folderInput.dispatchEvent(new Event("input"));
-    formatInput.value = "YYYY/MM/YYYY-MM-DD-dddd";
-    formatInput.dispatchEvent(new Event("input"));
+    pathInput.value = "Daily/YYYY/MM/YYYY-MM-DD-dddd";
+    pathInput.dispatchEvent(new Event("input"));
     expect(preview.textContent).toMatch(/^Daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-\w+\.md$/);
 
     document.querySelector<HTMLFormElement>(".settings-form")!.dispatchEvent(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  combineDailyNotePath,
   detectSubvaultForPath,
   formatLocalDate,
   formatLocalTime,
@@ -8,6 +9,7 @@ import {
   scopeFilesToVault,
   scopeTreeToVault,
   sortDailyVaultChoices,
+  splitDailyNotePath,
 } from "./daily";
 import type { DailyNoteConfig, FileEntry, TreeNode } from "./types";
 
@@ -90,5 +92,38 @@ describe("Daily notes helpers", () => {
     ];
     expect(scopeFilesToVault(files, "").length).toBe(2);
     expect(scopeFilesToVault(files, "Projects").map((f) => f.path)).toEqual(["Projects/Plan.md"]);
+  });
+
+  it("splits and combines single daily-note path formats into Obsidian folder + format", () => {
+    expect(combineDailyNotePath({ folder: "Daily", format: "YYYY/MM/YYYY-MM-DD-dddd" })).toBe(
+      "Daily/YYYY/MM/YYYY-MM-DD-dddd",
+    );
+    expect(combineDailyNotePath({ folder: "", format: "YYYY-MM-DD" })).toBe("YYYY-MM-DD");
+
+    expect(splitDailyNotePath("Daily/YYYY/MM/YYYY-MM-DD-dddd")).toEqual({
+      folder: "Daily",
+      format: "YYYY/MM/YYYY-MM-DD-dddd",
+    });
+    expect(splitDailyNotePath("./YYYY/MM/YYYY-MM-DD-dddd")).toEqual({
+      folder: "",
+      format: "YYYY/MM/YYYY-MM-DD-dddd",
+    });
+    expect(splitDailyNotePath("/Journal/Personal/YYYY/MM/DD.md")).toEqual({
+      folder: "Journal/Personal",
+      format: "YYYY/MM/DD",
+    });
+    expect(splitDailyNotePath("YYYY-MM-DD")).toEqual({
+      folder: "",
+      format: "YYYY-MM-DD",
+    });
+    expect(splitDailyNotePath("Daily/")).toEqual({
+      folder: "Daily",
+      format: "YYYY-MM-DD",
+    });
+    // Preserves ../ so backend validation rejects traversal
+    expect(splitDailyNotePath("../escape/YYYY-MM-DD")).toEqual({
+      folder: "../escape",
+      format: "YYYY-MM-DD",
+    });
   });
 });

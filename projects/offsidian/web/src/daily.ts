@@ -165,6 +165,61 @@ export function previewDailyNotePath(cfg: DailyNoteConfig, d: Date): string {
   return parts.join("/");
 }
 
+const DYNAMIC_FOLDER_SEGMENT_RE =
+  /(?:YYYY|YY|MMMM|MMM|MM|DD|dddd|ddd|HH|hh|mm|ss)|^[MD]$/;
+
+function isDynamicFolderSegment(segment: string): boolean {
+  const unescaped = segment.replace(/\[[^\]]*\]/g, "");
+  return DYNAMIC_FOLDER_SEGMENT_RE.test(unescaped);
+}
+
+/**
+ * Combines Obsidian's folder + format fields into a single human-friendly path format
+ * (e.g. "Daily" + "YYYY/MM/YYYY-MM-DD-dddd" -> "Daily/YYYY/MM/YYYY-MM-DD-dddd").
+ */
+export function combineDailyNotePath(cfg: Pick<DailyNoteConfig, "folder" | "format">): string {
+  const folder = cfg.folder.trim().replace(/^\/+|\/+$/g, "");
+  const format = cfg.format.trim().replace(/^\/+|\/+$/g, "") || "YYYY-MM-DD";
+  return folder ? `${folder}/${format}` : format;
+}
+
+/**
+ * Splits a single daily-note path format into Obsidian's { folder, format } fields:
+ * leading static segments (e.g. "Daily") become `folder`, and everything from the first
+ * date-token segment (or the filename) onward becomes `format`.
+ */
+export function splitDailyNotePath(rawPath: string): { folder: string; format: string } {
+  const trimmed = rawPath.trim().replace(/^(?:\.\/|\/)+/, "").replace(/\/{2,}/g, "/");
+  if (!trimmed) {
+    return { folder: "", format: "YYYY-MM-DD" };
+  }
+
+  // Trailing slash means the user entered a folder only; default filename to YYYY-MM-DD.
+  if (trimmed.endsWith("/")) {
+    const folderOnly = trimmed.replace(/\/+$/, "");
+    return { folder: folderOnly, format: "YYYY-MM-DD" };
+  }
+
+  const withoutMd = trimmed.replace(/\.md$/i, "");
+  const segments = withoutMd.split("/").filter((s) => s.length > 0);
+  if (segments.length === 0) {
+    return { folder: "", format: "YYYY-MM-DD" };
+  }
+
+  let splitIdx = segments.length - 1;
+  for (let i = 0; i < segments.length - 1; i++) {
+    if (isDynamicFolderSegment(segments[i])) {
+      splitIdx = i;
+      break;
+    }
+  }
+
+  return {
+    folder: segments.slice(0, splitIdx).join("/"),
+    format: segments.slice(splitIdx).join("/") || "YYYY-MM-DD",
+  };
+}
+
 /**
  * Returns the deepest non-root sub-vault containing notePath, or null if notePath is in root.
  */

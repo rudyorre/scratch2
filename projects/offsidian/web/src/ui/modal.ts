@@ -1,5 +1,10 @@
 import { api } from "../api";
-import { previewDailyNotePath, scopeFilesToVault } from "../daily";
+import {
+  combineDailyNotePath,
+  previewDailyNotePath,
+  scopeFilesToVault,
+  splitDailyNotePath,
+} from "../daily";
 import { icons } from "../icons";
 import type { DailyNoteConfig, FileEntry } from "../types";
 
@@ -716,30 +721,20 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
     const dailyHeading = document.createElement("div");
     dailyHeading.className = "settings-section-title";
 
-    const folderLabel = document.createElement("label");
-    folderLabel.className = "dialog-label";
-    folderLabel.textContent = "Daily notes folder";
-    const folderInput = document.createElement("input");
-    folderInput.type = "text";
-    folderInput.className = "input";
-    folderInput.name = "folder";
-    folderInput.placeholder = "e.g. Daily (leave blank for vault root)";
-    folderInput.autocomplete = "off";
+    const pathLabel = document.createElement("label");
+    pathLabel.className = "dialog-label";
+    pathLabel.textContent = "Daily note path";
+    const pathInput = document.createElement("input");
+    pathInput.type = "text";
+    pathInput.className = "input";
+    pathInput.name = "dailyPath";
+    pathInput.placeholder = "e.g. Daily/YYYY/MM/YYYY-MM-DD-dddd";
+    pathInput.autocomplete = "off";
 
-    const formatLabel = document.createElement("label");
-    formatLabel.className = "dialog-label";
-    formatLabel.textContent = "Date format";
-    const formatInput = document.createElement("input");
-    formatInput.type = "text";
-    formatInput.className = "input";
-    formatInput.name = "format";
-    formatInput.placeholder = "YYYY-MM-DD";
-    formatInput.autocomplete = "off";
-
-    const formatHint = document.createElement("p");
-    formatHint.className = "settings-hint";
-    formatHint.textContent =
-      "Tokens: YYYY, MM, DD, dddd. Slashes create subfolders (e.g. YYYY/MM/YYYY-MM-DD-dddd).";
+    const pathHint = document.createElement("p");
+    pathHint.className = "settings-hint";
+    pathHint.textContent =
+      "Relative to the active vault. Tokens: YYYY, MM, DD, dddd (e.g. Daily/YYYY/MM/YYYY-MM-DD-dddd or YYYY/MM/YYYY-MM-DD).";
 
     const templateLabel = document.createElement("label");
     templateLabel.className = "dialog-label";
@@ -783,11 +778,9 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
       vaultSelect,
       vaultHint,
       dailyHeading,
-      folderLabel,
-      folderInput,
-      formatLabel,
-      formatInput,
-      formatHint,
+      pathLabel,
+      pathInput,
+      pathHint,
       templateLabel,
       templateInput,
       previewBox,
@@ -812,10 +805,11 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
 
     const updatePreview = () => {
       const base = getSelectedConfig();
+      const { folder, format } = splitDailyNotePath(pathInput.value);
       const draft: DailyNoteConfig = {
         ...base,
-        folder: folderInput.value.trim().replace(/^\/+|\/+$/g, ""),
-        format: formatInput.value.trim() || "YYYY-MM-DD",
+        folder,
+        format,
         template: templateInput.value.trim().replace(/^\/+/, ""),
       };
       previewPath.textContent = previewDailyNotePath(draft, now);
@@ -824,8 +818,7 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
     const loadVaultFields = () => {
       const cfg = getSelectedConfig();
       dailyHeading.textContent = `Daily Notes (${cfg.label})`;
-      folderInput.value = cfg.folder;
-      formatInput.value = cfg.format || "YYYY-MM-DD";
+      pathInput.value = combineDailyNotePath(cfg);
       templateInput.value = cfg.template;
       errorEl.textContent = "";
       errorEl.classList.add("is-hidden");
@@ -833,8 +826,7 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
     };
 
     vaultSelect.addEventListener("change", loadVaultFields);
-    folderInput.addEventListener("input", updatePreview);
-    formatInput.addEventListener("input", updatePreview);
+    pathInput.addEventListener("input", updatePreview);
     templateInput.addEventListener("input", updatePreview);
     loadVaultFields();
 
@@ -875,11 +867,12 @@ export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean
       errorEl.textContent = "";
       errorEl.classList.add("is-hidden");
 
+      const { folder, format } = splitDailyNotePath(pathInput.value);
       try {
         await opts.onSave({
           activeVault: vaultSelect.value,
-          folder: folderInput.value.trim(),
-          format: formatInput.value.trim() || "YYYY-MM-DD",
+          folder,
+          format,
           template: templateInput.value.trim(),
         });
         finish(true);
