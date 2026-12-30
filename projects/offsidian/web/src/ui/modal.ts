@@ -1,6 +1,7 @@
 import { api } from "../api";
+import { previewDailyNotePath, scopeFilesToVault } from "../daily";
 import { icons } from "../icons";
-import type { FileEntry } from "../types";
+import type { DailyNoteConfig, FileEntry } from "../types";
 
 export interface QuickSwitcherAction {
   title: string;
@@ -12,6 +13,7 @@ export interface QuickSwitcherAction {
 
 export interface QuickSwitcherOptions {
   initialFiles: FileEntry[];
+  vaultPrefix?: string;
   actions?: QuickSwitcherAction[];
   onSelect: (path: string) => void;
   onCreate: (notePath: string) => void;
@@ -111,7 +113,10 @@ export function openQuickSwitcher(opts: QuickSwitcherOptions): () => void {
 
   const unbindViewport = bindVisualViewport(backdrop);
 
-  let files = opts.initialFiles;
+  const scopeFiles = (list: FileEntry[]): FileEntry[] =>
+    opts.vaultPrefix ? scopeFilesToVault(list, opts.vaultPrefix) : list;
+
+  let files = scopeFiles(opts.initialFiles);
   let items: SwitcherItem[] = [];
   let selectedIdx = 0;
   let fetchSeq = 0;
@@ -172,7 +177,10 @@ export function openQuickSwitcher(opts: QuickSwitcherOptions): () => void {
 
     const result = [...actionItems, ...matched.slice(0, 40)];
     if (q) {
-      const targetPath = normalizeNewNotePath(q);
+      let targetPath = normalizeNewNotePath(q);
+      if (targetPath && opts.vaultPrefix && !targetPath.startsWith(`${opts.vaultPrefix}/`)) {
+        targetPath = `${opts.vaultPrefix}/${targetPath}`;
+      }
       const exactExists = sourceFiles.some(
         (f) => f.path.toLowerCase() === targetPath.toLowerCase() || f.basename.toLowerCase() === qLower,
       );
@@ -264,7 +272,7 @@ export function openQuickSwitcher(opts: QuickSwitcherOptions): () => void {
     try {
       const res = await api.listFiles(query);
       if (closed || seq !== fetchSeq) return;
-      const serverFiles = res.files ?? [];
+      const serverFiles = scopeFiles(res.files ?? []);
       if (!query) files = serverFiles;
       items = buildItems(query, serverFiles, Boolean(query));
       selectedIdx = 0;
@@ -636,5 +644,255 @@ export function openChoiceDialog(opts: {
     });
     window.addEventListener("keydown", onKey, true);
     rows[0]?.focus();
+  });
+}
+
+export interface SettingsSavePayload {
+  activeVault: string;
+  folder: string;
+  format: string;
+  template: string;
+}
+
+export interface SettingsDialogOptions {
+  configs: DailyNoteConfig[];
+  activeVault: string;
+  onSave: (payload: SettingsSavePayload) => Promise<void>;
+}
+
+export function openSettingsDialog(opts: SettingsDialogOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "modal-backdrop";
+
+    const dialog = document.createElement("div");
+    dialog.className = "modal dialog-modal settings-modal";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-label", "Settings");
+
+    const head = document.createElement("div");
+    head.className = "settings-header";
+
+    const title = document.createElement("h3");
+    title.className = "dialog-title";
+    title.textContent = "Settings";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "icon-btn";
+    closeBtn.title = "Close (Esc)";
+    closeBtn.setAttribute("aria-label", "Close settings");
+    closeBtn.innerHTML = icons.close;
+
+    head.append(title, closeBtn);
+
+    const form = document.createElement("form");
+    form.className = "dialog-form settings-form";
+
+    // Active Vault selector
+    const vaultLabel = document.createElement("label");
+    vaultLabel.className = "dialog-label";
+    vaultLabel.textContent = "Active vault";
+
+    const vaultSelect = document.createElement("select");
+    vaultSelect.className = "input";
+    vaultSelect.name = "activeVault";
+    for (const cfg of opts.configs) {
+      const option = document.createElement("option");
+      option.value = cfg.vault;
+      option.textContent = cfg.vault === "" ? `${cfg.label} (root)` : cfg.label;
+      vaultSelect.appendChild(option);
+    }
+    vaultSelect.value = opts.configs.some((c) => c.vault === opts.activeVault)
+      ? opts.activeVault
+      : (opts.configs[0]?.vault ?? "");
+
+    const vaultHint = document.createElement("p");
+    vaultHint.className = "settings-hint";
+    vaultHint.textContent = "Scopes the file tree, Quick Switcher, and Today's Daily Note target.";
+
+    // Daily Notes section
+    const dailyHeading = document.createElement("div");
+    dailyHeading.className = "settings-section-title";
+
+    const folderLabel = document.createElement("label");
+    folderLabel.className = "dialog-label";
+    folderLabel.textContent = "Daily notes folder";
+    const folderInput = document.createElement("input");
+    folderInput.type = "text";
+    folderInput.className = "input";
+    folderInput.name = "folder";
+    folderInput.placeholder = "e.g. Daily (leave blank for vault root)";
+    folderInput.autocomplete = "off";
+
+    const formatLabel = document.createElement("label");
+    formatLabel.className = "dialog-label";
+    formatLabel.textContent = "Date format";
+    const formatInput = document.createElement("input");
+    formatInput.type = "text";
+    formatInput.className = "input";
+    formatInput.name = "format";
+    formatInput.placeholder = "YYYY-MM-DD";
+    formatInput.autocomplete = "off";
+
+    const formatHint = document.createElement("p");
+    formatHint.className = "settings-hint";
+    formatHint.textContent =
+      "Tokens: YYYY, MM, DD, dddd. Slashes create subfolders (e.g. YYYY/MM/YYYY-MM-DD-dddd).";
+
+    const templateLabel = document.createElement("label");
+    templateLabel.className = "dialog-label";
+    templateLabel.textContent = "Template note (optional)";
+    const templateInput = document.createElement("input");
+    templateInput.type = "text";
+    templateInput.className = "input";
+    templateInput.name = "template";
+    templateInput.placeholder = "e.g. Templates/Daily";
+    templateInput.autocomplete = "off";
+
+    const previewBox = document.createElement("div");
+    previewBox.className = "settings-preview";
+    const previewLabel = document.createElement("span");
+    previewLabel.className = "settings-preview-label";
+    previewLabel.textContent = "Today's note:";
+    const previewPath = document.createElement("code");
+    previewPath.className = "settings-preview-path";
+    previewBox.append(previewLabel, previewPath);
+
+    const errorEl = document.createElement("div");
+    errorEl.className = "settings-error is-hidden";
+    errorEl.setAttribute("role", "alert");
+
+    const actions = document.createElement("div");
+    actions.className = "dialog-actions";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn-secondary";
+    cancelBtn.textContent = "Cancel";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "submit";
+    saveBtn.className = "btn btn-primary";
+    saveBtn.textContent = "Save";
+
+    actions.append(cancelBtn, saveBtn);
+    form.append(
+      vaultLabel,
+      vaultSelect,
+      vaultHint,
+      dailyHeading,
+      folderLabel,
+      folderInput,
+      formatLabel,
+      formatInput,
+      formatHint,
+      templateLabel,
+      templateInput,
+      previewBox,
+      errorEl,
+      actions,
+    );
+    dialog.append(head, form);
+    backdrop.appendChild(dialog);
+    document.body.appendChild(backdrop);
+
+    const now = new Date();
+    const getSelectedConfig = (): DailyNoteConfig =>
+      opts.configs.find((c) => c.vault === vaultSelect.value) ?? {
+        vault: vaultSelect.value,
+        label: vaultSelect.value || "vault",
+        enabled: true,
+        folder: "",
+        format: "YYYY-MM-DD",
+        template: "",
+        hasCustomConfig: false,
+      };
+
+    const updatePreview = () => {
+      const base = getSelectedConfig();
+      const draft: DailyNoteConfig = {
+        ...base,
+        folder: folderInput.value.trim().replace(/^\/+|\/+$/g, ""),
+        format: formatInput.value.trim() || "YYYY-MM-DD",
+        template: templateInput.value.trim().replace(/^\/+/, ""),
+      };
+      previewPath.textContent = previewDailyNotePath(draft, now);
+    };
+
+    const loadVaultFields = () => {
+      const cfg = getSelectedConfig();
+      dailyHeading.textContent = `Daily Notes (${cfg.label})`;
+      folderInput.value = cfg.folder;
+      formatInput.value = cfg.format || "YYYY-MM-DD";
+      templateInput.value = cfg.template;
+      errorEl.textContent = "";
+      errorEl.classList.add("is-hidden");
+      updatePreview();
+    };
+
+    vaultSelect.addEventListener("change", loadVaultFields);
+    folderInput.addEventListener("input", updatePreview);
+    formatInput.addEventListener("input", updatePreview);
+    templateInput.addEventListener("input", updatePreview);
+    loadVaultFields();
+
+    const unbindViewport = bindVisualViewport(backdrop);
+    let saving = false;
+
+    const finish = (saved: boolean) => {
+      unbindViewport();
+      window.removeEventListener("keydown", onKey, true);
+      backdrop.remove();
+      resolve(saved);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saving) {
+        e.preventDefault();
+        e.stopPropagation();
+        finish(false);
+      }
+    };
+
+    closeBtn.addEventListener("click", () => {
+      if (!saving) finish(false);
+    });
+    cancelBtn.addEventListener("click", () => {
+      if (!saving) finish(false);
+    });
+    backdrop.addEventListener("mousedown", (e) => {
+      if (e.target === backdrop && !saving) finish(false);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (saving) return;
+      saving = true;
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+      errorEl.textContent = "";
+      errorEl.classList.add("is-hidden");
+
+      try {
+        await opts.onSave({
+          activeVault: vaultSelect.value,
+          folder: folderInput.value.trim(),
+          format: formatInput.value.trim() || "YYYY-MM-DD",
+          template: templateInput.value.trim(),
+        });
+        finish(true);
+      } catch (err) {
+        saving = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save";
+        errorEl.textContent = err instanceof Error ? err.message : "Failed to save settings";
+        errorEl.classList.remove("is-hidden");
+      }
+    });
+
+    window.addEventListener("keydown", onKey, true);
+    vaultSelect.focus();
   });
 }

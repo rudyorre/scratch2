@@ -130,3 +130,89 @@ func TestSubvaultDailyNotesAndTemplates(t *testing.T) {
 		t.Fatalf("expected ErrNotFound for unknown sub-vault, got %v", err)
 	}
 }
+
+func TestSaveDailyNoteConfig(t *testing.T) {
+	dir := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(dir, ".obsidian"), 0o755)
+	_ = os.MkdirAll(filepath.Join(dir, "Projects/.obsidian"), 0o755)
+	_ = os.WriteFile(
+		filepath.Join(dir, "Projects/.obsidian/daily-notes.json"),
+		[]byte(`{"folder":"/Daily","format":"YYYY-MM-DD","autorun":true}`),
+		0o644,
+	)
+
+	v, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer v.Close()
+
+	// Create root .obsidian/daily-notes.json from scratch
+	updated, err := v.SaveDailyNoteConfig("", "/Daily", "YYYY/MM/YYYY-MM-DD-dddd", "")
+	if err != nil {
+		t.Fatalf("SaveDailyNoteConfig root: %v", err)
+	}
+	if !updated.HasCustomConfig || updated.Folder != "Daily" || updated.Format != "YYYY/MM/YYYY-MM-DD-dddd" {
+		t.Fatalf("unexpected saved root config: %+v", updated)
+	}
+
+	now := time.Date(2026, time.December, 30, 10, 0, 0, 0, time.UTC)
+	res, err := v.EnsureDailyNote("", "", true, now)
+	if err != nil {
+		t.Fatalf("EnsureDailyNote after save: %v", err)
+	}
+	if res.Path != "Daily/2026/12/2026-12-30-Wednesday.md" {
+		t.Fatalf("daily path = %q, want Daily/2026/12/2026-12-30-Wednesday.md", res.Path)
+	}
+
+	// Updating sub-vault preserves unknown keys like autorun
+	if _, err := v.SaveDailyNoteConfig("Projects", "Journal", "YYYY/YYYY-MM-DD", "Templates/Daily"); err != nil {
+		t.Fatalf("SaveDailyNoteConfig Projects: %v", err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "Projects/.obsidian/daily-notes.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !containsAll(string(raw), `"autorun": true`, `"folder": "Journal"`, `"format": "YYYY/YYYY-MM-DD"`, `"template": "Templates/Daily"`) {
+		t.Fatalf("unexpected written json: %s", string(raw))
+	}
+
+	// Rejects traversal, forbidden dirs, and unknown sub-vaults
+	if _, err := v.SaveDailyNoteConfig("", "../escape", "YYYY-MM-DD", ""); !errors.Is(err, ErrInvalidPath) {
+		t.Fatalf("expected ErrInvalidPath for traversal folder, got %v", err)
+	}
+	if _, err := v.SaveDailyNoteConfig("", "Daily", "../YYYY-MM-DD", ""); !errors.Is(err, ErrInvalidPath) {
+		t.Fatalf("expected ErrInvalidPath for traversal format, got %v", err)
+	}
+	if _, err := v.SaveDailyNoteConfig("", ".obsidian", "YYYY-MM-DD", ""); !errors.Is(err, ErrInvalidPath) {
+		t.Fatalf("expected ErrInvalidPath for .obsidian folder, got %v", err)
+	}
+	if _, err := v.SaveDailyNoteConfig("", "Daily", "YYYY-MM-DD", "../secret.md"); !errors.Is(err, ErrInvalidPath) {
+		t.Fatalf("expected ErrInvalidPath for traversal template, got %v", err)
+	}
+	if _, err := v.SaveDailyNoteConfig("UnknownVault", "Daily", "YYYY-MM-DD", ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("expected ErrNotFound for unknown vault, got %v", err)
+	}
+}
+
+func containsAll(s string, subs ...string) bool {
+	for _, sub := range subs {
+		if !containsStr(s, sub) {
+			return false
+		}
+	}
+	return true
+}
+
+func containsStr(s, sub string) bool {
+	return len(sub) == 0 || (len(s) >= len(sub) && indexOf(s, sub) >= 0)
+}
+
+func indexOf(s, sub string) int {
+	for i := 0; i+len(sub) <= len(s); i++ {
+		if s[i:i+len(sub)] == sub {
+			return i
+		}
+	}
+	return -1
+}

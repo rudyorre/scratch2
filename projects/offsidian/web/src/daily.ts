@@ -1,4 +1,4 @@
-import type { DailyNoteConfig } from "./types";
+import type { DailyNoteConfig, FileEntry, TreeNode } from "./types";
 
 const FULL_MONTHS = [
   "January",
@@ -203,4 +203,44 @@ export function sortDailyVaultChoices(configs: DailyNoteConfig[]): DailyNoteConf
       }
       return a.label.toLowerCase().localeCompare(b.label.toLowerCase());
     });
+}
+
+/**
+ * Resolves the persisted active vault selection, defaulting to root ("") when unset or invalid.
+ */
+export function resolveActiveVault(
+  configs: DailyNoteConfig[],
+  storedVault: string | null,
+): string {
+  if (!storedVault) return "";
+  const clean = storedVault.replace(/^\/+|\/+$/g, "");
+  return configs.some((c) => c.vault === clean) ? clean : "";
+}
+
+/**
+ * Scopes a vault file tree to the selected sub-vault directory, or returns the full tree for root.
+ */
+export function scopeTreeToVault(nodes: TreeNode[], activeVault: string): TreeNode[] {
+  const clean = activeVault.replace(/^\/+|\/+$/g, "");
+  if (!clean) return nodes;
+  const segments = clean.split("/");
+  let current = nodes;
+  let prefix = "";
+  for (const seg of segments) {
+    prefix = prefix ? `${prefix}/${seg}` : seg;
+    const dir = current.find((n) => n.type === "dir" && n.path === prefix);
+    if (!dir) return [];
+    current = dir.children ?? [];
+  }
+  return current;
+}
+
+/**
+ * Filters file entries to the selected sub-vault, or returns all files when activeVault is root.
+ */
+export function scopeFilesToVault(files: FileEntry[], activeVault: string): FileEntry[] {
+  const clean = activeVault.replace(/^\/+|\/+$/g, "");
+  if (!clean) return files;
+  const prefix = `${clean}/`;
+  return files.filter((f) => f.path.startsWith(prefix));
 }

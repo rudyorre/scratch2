@@ -288,6 +288,78 @@ func (v *Vault) EnsureDailyNote(vaultName, fromPath string, explicitVault bool, 
 	}, nil
 }
 
+// SaveDailyNoteConfig validates and writes folder, format, and template settings to
+// <vault>/.obsidian/daily-notes.json, preserving any other existing Obsidian keys (such as autorun).
+// Only the root vault ("") or an existing discovered sub-vault may be updated.
+func (v *Vault) SaveDailyNoteConfig(vaultName, folder, format, template string) (DailyNoteConfig, error) {
+	target := strings.Trim(strings.TrimSpace(vaultName), "/")
+	existing, err := v.ResolveDailyNoteConfig(target, "", true)
+	if err != nil {
+		return DailyNoteConfig{}, err
+	}
+
+	cleanFolder := strings.Trim(strings.TrimSpace(folder), "/")
+	if cleanFolder != "" {
+		if _, err := ValidatePath(cleanFolder); err != nil {
+			return DailyNoteConfig{}, ErrInvalidPath
+		}
+	}
+
+	cleanFormat := strings.TrimSpace(format)
+	if cleanFormat == "" {
+		cleanFormat = defaultDailyFormat
+	}
+
+	cleanTemplate := strings.TrimPrefix(strings.TrimSpace(template), "/")
+	if cleanTemplate != "" {
+		if _, err := ValidatePath(cleanTemplate); err != nil {
+			return DailyNoteConfig{}, ErrInvalidPath
+		}
+	}
+
+	candidate := existing
+	candidate.Folder = cleanFolder
+	candidate.Format = cleanFormat
+	candidate.Template = cleanTemplate
+	sampleTime := time.Date(2026, time.December, 30, 12, 0, 0, 0, time.UTC)
+	if _, err := DailyNotePath(candidate, sampleTime); err != nil {
+		return DailyNoteConfig{}, ErrInvalidPath
+	}
+
+	obsDir := ".obsidian"
+	if target != "" {
+		obsDir = target + "/.obsidian"
+	}
+	relPath := obsDir + "/daily-notes.json"
+
+	v.mu.Lock()
+	defer v.mu.Unlock()
+
+	payload := map[string]any{}
+	if raw, readErr := v.root.ReadFile(relPath); readErr == nil {
+		_ = json.Unmarshal(raw, &payload)
+	}
+	payload["folder"] = cleanFolder
+	payload["format"] = cleanFormat
+	if cleanTemplate != "" {
+		payload["template"] = cleanTemplate
+	} else {
+		delete(payload, "template")
+	}
+
+	encoded, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return DailyNoteConfig{}, err
+	}
+	encoded = append(encoded, '\n')
+
+	if err := v.atomicWriteLocked(relPath, encoded, 0o644); err != nil {
+		return DailyNoteConfig{}, err
+	}
+
+	return v.readDailyNoteConfig(target), nil
+}
+
 func (v *Vault) renderDailyTemplateLocked(cfg DailyNoteConfig, notePath string, now time.Time) string {
 	if cfg.Template == "" {
 		return ""

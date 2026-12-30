@@ -12,6 +12,7 @@ import type {
   NoteResponse,
   RenameResponse,
   ResolveResponse,
+  SaveDailyNoteConfigResponse,
   SaveNoteResponse,
   SearchResponse,
   TagsResponse,
@@ -153,6 +154,18 @@ export const api = {
     time?: string;
   } = {}): Promise<DailyNoteResponse> {
     return request<DailyNoteResponse>("/api/daily-note", jsonInit("POST", opts));
+  },
+
+  saveDailyNoteConfig(opts: {
+    vault: string;
+    folder: string;
+    format: string;
+    template: string;
+  }): Promise<SaveDailyNoteConfigResponse> {
+    return request<SaveDailyNoteConfigResponse>(
+      "/api/daily-note/config",
+      jsonInit("PUT", opts),
+    );
   },
 
   uploadAsset(

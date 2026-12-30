@@ -4,9 +4,12 @@ import {
   formatLocalDate,
   formatLocalTime,
   previewDailyNotePath,
+  resolveActiveVault,
+  scopeFilesToVault,
+  scopeTreeToVault,
   sortDailyVaultChoices,
 } from "./daily";
-import type { DailyNoteConfig } from "./types";
+import type { DailyNoteConfig, FileEntry, TreeNode } from "./types";
 
 describe("Daily notes helpers", () => {
   const configs: DailyNoteConfig[] = [
@@ -58,5 +61,34 @@ describe("Daily notes helpers", () => {
   it("orders custom-configured sub-vaults first in picker choices", () => {
     const sorted = sortDailyVaultChoices(configs);
     expect(sorted.map((c) => c.label)).toEqual(["Projects", "vault", "Work"]);
+  });
+
+  it("defaults active vault to root and scopes tree/files to selected sub-vault", () => {
+    expect(resolveActiveVault(configs, null)).toBe("");
+    expect(resolveActiveVault(configs, "")).toBe("");
+    expect(resolveActiveVault(configs, "Projects")).toBe("Projects");
+    expect(resolveActiveVault(configs, "DeletedVault")).toBe("");
+
+    const tree: TreeNode[] = [
+      { name: "README.md", path: "README.md", type: "file" },
+      {
+        name: "Projects",
+        path: "Projects",
+        type: "dir",
+        children: [
+          { name: "Plan.md", path: "Projects/Plan.md", type: "file" },
+        ],
+      },
+    ];
+    expect(scopeTreeToVault(tree, "")).toBe(tree);
+    expect(scopeTreeToVault(tree, "Projects").map((n) => n.path)).toEqual(["Projects/Plan.md"]);
+    expect(scopeTreeToVault(tree, "Missing")).toEqual([]);
+
+    const files: FileEntry[] = [
+      { path: "README.md", name: "README.md", basename: "README", aliases: [], mtime: "" },
+      { path: "Projects/Plan.md", name: "Plan.md", basename: "Plan", aliases: [], mtime: "" },
+    ];
+    expect(scopeFilesToVault(files, "").length).toBe(2);
+    expect(scopeFilesToVault(files, "Projects").map((f) => f.path)).toEqual(["Projects/Plan.md"]);
   });
 });

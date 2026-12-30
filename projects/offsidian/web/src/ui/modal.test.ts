@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api";
-import { openChoiceDialog, openQuickSwitcher } from "./modal";
+import { openChoiceDialog, openQuickSwitcher, openSettingsDialog } from "./modal";
 
 describe("Quick Switcher modal", () => {
   afterEach(() => {
@@ -114,5 +114,70 @@ describe("Quick Switcher modal", () => {
     rows[0].click();
 
     await expect(promise).resolves.toBe("Projects");
+  });
+
+  it("loads vault daily-notes fields, updates live preview, and submits from openSettingsDialog", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const promise = openSettingsDialog({
+      activeVault: "",
+      configs: [
+        {
+          vault: "",
+          label: "vault",
+          enabled: true,
+          folder: "",
+          format: "YYYY-MM-DD",
+          template: "",
+          hasCustomConfig: false,
+        },
+        {
+          vault: "GoogleX",
+          label: "GoogleX",
+          enabled: true,
+          folder: "Daily",
+          format: "YYYY/MM/YYYY-MM-DD-dddd",
+          template: "",
+          hasCustomConfig: true,
+        },
+      ],
+      onSave,
+    });
+
+    const select = document.querySelector<HTMLSelectElement>('select[name="activeVault"]')!;
+    const folderInput = document.querySelector<HTMLInputElement>('input[name="folder"]')!;
+    const formatInput = document.querySelector<HTMLInputElement>('input[name="format"]')!;
+    const preview = document.querySelector<HTMLElement>(".settings-preview-path")!;
+
+    // Defaults to root vault
+    expect(select.value).toBe("");
+    expect(folderInput.value).toBe("");
+
+    // Switching vault loads that sub-vault's config
+    select.value = "GoogleX";
+    select.dispatchEvent(new Event("change"));
+    expect(folderInput.value).toBe("Daily");
+    expect(formatInput.value).toBe("YYYY/MM/YYYY-MM-DD-dddd");
+    expect(preview.textContent).toMatch(/^GoogleX\/Daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-\w+\.md$/);
+
+    // Switch back to root and configure Daily + YYYY/MM/YYYY-MM-DD-dddd
+    select.value = "";
+    select.dispatchEvent(new Event("change"));
+    folderInput.value = "Daily";
+    folderInput.dispatchEvent(new Event("input"));
+    formatInput.value = "YYYY/MM/YYYY-MM-DD-dddd";
+    formatInput.dispatchEvent(new Event("input"));
+    expect(preview.textContent).toMatch(/^Daily\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-\w+\.md$/);
+
+    document.querySelector<HTMLFormElement>(".settings-form")!.dispatchEvent(
+      new Event("submit", { cancelable: true }),
+    );
+
+    await expect(promise).resolves.toBe(true);
+    expect(onSave).toHaveBeenCalledWith({
+      activeVault: "",
+      folder: "Daily",
+      format: "YYYY/MM/YYYY-MM-DD-dddd",
+      template: "",
+    });
   });
 });
