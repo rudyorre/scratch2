@@ -9,6 +9,7 @@ import {
 } from "./daily";
 import { NoteEditor, resolveInitialVimMode } from "./editor";
 import { icons } from "./icons";
+import { SaveStatusController, type SaveStatusView } from "./saveStatus";
 import {
   escapeHtml,
   extractExcalidrawTextPreview,
@@ -199,6 +200,7 @@ class VaultApp {
   private infoDrawer!: InfoDrawer;
   private editor!: NoteEditor;
   private preview!: PreviewPane;
+  private saveStatus = new SaveStatusController((view) => this.renderSaveStatus(view));
   private keydownBound = (e: KeyboardEvent) => this.handleGlobalKeydown(e);
   private popstateBound = () => void this.handlePopState();
   private beforeUnloadBound = (e: BeforeUnloadEvent) => {
@@ -269,6 +271,7 @@ class VaultApp {
   private teardown(): void {
     if (this.autosaveTimer !== null) window.clearTimeout(this.autosaveTimer);
     if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
+    this.saveStatus.destroy();
     if (this.closeQuickSwitcher) {
       this.closeQuickSwitcher();
       this.closeQuickSwitcher = null;
@@ -705,25 +708,28 @@ class VaultApp {
     this.excalidrawBannerEl.classList.toggle("is-hidden", !isExcRaw);
     this.assetViewEl.classList.toggle("is-hidden", !isAsset);
     this.welcomeViewEl.classList.toggle("is-hidden", isNote || isAsset);
-    this.statusPillEl.classList.toggle("is-hidden", !isNote || isExcSafe);
+    this.statusPillEl.classList.toggle(
+      "is-hidden",
+      !isNote || isExcSafe || !this.saveStatus.isVisible(),
+    );
     this.conflictBannerEl.classList.toggle("is-hidden", this.saveState !== "conflict");
   }
 
   private setSaveState(state: SaveState): void {
     this.saveState = state;
-    this.statusPillEl.className = `status-pill is-${state}`;
-    if (!this.currentNote || (isExcalidrawNote(this.currentNote) && !this.excalidrawRawMode)) {
-      this.statusPillEl.classList.add("is-hidden");
-    }
-    const labels: Record<SaveState, string> = {
-      saved: "Saved",
-      unsaved: "Unsaved",
-      saving: "Saving…",
-      conflict: "Conflict",
-      error: "Save failed",
-    };
-    this.statusPillEl.textContent = labels[state];
-    this.conflictBannerEl.classList.toggle("is-hidden", state !== "conflict");
+    this.saveStatus.setState(state);
+  }
+
+  private renderSaveStatus(view: SaveStatusView): void {
+    if (!this.statusPillEl) return;
+    const isNoteSurface =
+      this.currentNote !== null &&
+      !(isExcalidrawNote(this.currentNote) && !this.excalidrawRawMode);
+    this.statusPillEl.className = `status-pill is-${view.state}`;
+    this.statusPillEl.classList.toggle("is-hidden", !isNoteSurface || !view.visible);
+    this.statusPillEl.textContent = view.label;
+    this.statusPillEl.title = view.title;
+    this.conflictBannerEl.classList.toggle("is-hidden", view.state !== "conflict");
   }
 
   private async refreshVaultData(): Promise<void> {
@@ -982,6 +988,7 @@ class VaultApp {
     this.currentAssetPath = null;
     this.titleEl.textContent = this.config.vaultName || "offsidian";
     this.infoDrawer.render(null);
+    this.setSaveState("saved");
 
     this.welcomeViewEl.innerHTML = "";
     const box = document.createElement("div");
