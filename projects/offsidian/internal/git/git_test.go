@@ -88,8 +88,8 @@ func TestGitStatusSyncExcludesWorkspaceAndTrash(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !st.Enabled || st.Branch != "master" || !st.Dirty || st.LastCommit == "" {
-		t.Fatalf("unexpected status: %+v", st)
+	if !st.Enabled || st.Branch != "master" || !st.Dirty || st.Changed != 1 || st.LastCommit == "" {
+		t.Fatalf("unexpected status (expected only Note.md): %+v", st)
 	}
 
 	res, err := c.Sync(context.Background(), "test web sync")
@@ -109,6 +109,15 @@ func TestGitStatusSyncExcludesWorkspaceAndTrash(t *testing.T) {
 		if strings.Contains(committedFiles, forbidden) {
 			t.Errorf("forbidden file %q was committed:\n%s", forbidden, committedFiles)
 		}
+	}
+
+	// After sync, Status must report clean even though .trash/ and workspace*.json remain untracked.
+	stAfter, err := c.Status(context.Background())
+	if err != nil {
+		t.Fatalf("Status after sync failed: %v", err)
+	}
+	if stAfter.Dirty || stAfter.Changed != 0 {
+		t.Fatalf("expected clean status after sync, got: %+v", stAfter)
 	}
 
 	// Pull should succeed cleanly.
