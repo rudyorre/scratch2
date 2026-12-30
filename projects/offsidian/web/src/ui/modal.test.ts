@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "../api";
+import { openChoiceDialog, openQuickSwitcher } from "./modal";
+
+describe("Quick Switcher modal", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    document.body.innerHTML = "";
+  });
+
+  it("preserves server-side fuzzy matches returned by /api/files?q=...", async () => {
+    vi.useFakeTimers();
+    const listSpy = vi.spyOn(api, "listFiles").mockImplementation(async (q = "") => {
+      if (q === "wpt") {
+        return {
+          files: [
+            {
+              path: "Why Plain Text.md",
+              name: "Why Plain Text.md",
+              basename: "Why Plain Text",
+              aliases: [],
+              mtime: "2026-01-01T00:00:00Z",
+            },
+          ],
+        };
+      }
+      return {
+        files: [
+          {
+            path: "README.md",
+            name: "README.md",
+            basename: "README",
+            aliases: [],
+            mtime: "2026-01-01T00:00:00Z",
+          },
+          {
+            path: "Why Plain Text.md",
+            name: "Why Plain Text.md",
+            basename: "Why Plain Text",
+            aliases: [],
+            mtime: "2026-01-01T00:00:00Z",
+          },
+        ],
+      };
+    });
+
+    const onSelect = vi.fn();
+    const close = openQuickSwitcher({
+      initialFiles: [],
+      onSelect,
+      onCreate: vi.fn(),
+    });
+
+    const input = document.querySelector<HTMLInputElement>(".qs-input")!;
+    input.value = "wpt";
+    input.dispatchEvent(new Event("input"));
+
+    await vi.advanceTimersByTimeAsync(150);
+    expect(listSpy).toHaveBeenCalledWith("wpt");
+
+    const titles = Array.from(document.querySelectorAll(".qs-item-title")).map((el) => el.textContent);
+    expect(titles[0]).toBe("Why Plain Text");
+
+    // Selecting first fuzzy match invokes onSelect with the resolved path
+    document.querySelector<HTMLButtonElement>(".qs-item")?.click();
+    expect(onSelect).toHaveBeenCalledWith("Why Plain Text.md");
+    close();
+  });
+
+  it("surfaces matching actions and invokes onClose when close button is clicked", () => {
+    vi.spyOn(api, "listFiles").mockResolvedValue({ files: [] });
+    const onAction = vi.fn();
+    const onClose = vi.fn();
+
+    openQuickSwitcher({
+      initialFiles: [],
+      actions: [
+        {
+          title: "Today's Daily Note (Projects)",
+          subtitle: "Projects/Daily/2026/12/2026-12-30-Wednesday.md",
+          keywords: "daily today Projects",
+          onSelect: onAction,
+        },
+      ],
+      onSelect: vi.fn(),
+      onCreate: vi.fn(),
+      onClose,
+    });
+
+    const input = document.querySelector<HTMLInputElement>(".qs-input")!;
+    input.value = "daily";
+    input.dispatchEvent(new Event("input"));
+
+    const first = document.querySelector<HTMLButtonElement>(".qs-item.is-action");
+    expect(first?.querySelector(".qs-item-title")?.textContent).toBe("Today's Daily Note (Projects)");
+
+    document.querySelector<HTMLButtonElement>(".qs-close-btn")?.click();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.querySelector(".modal-backdrop")).toBeNull();
+  });
+
+  it("resolves selected sub-vault id from openChoiceDialog", async () => {
+    const promise = openChoiceDialog({
+      title: "Today's Daily Note",
+      items: [
+        { id: "Projects", title: "Projects", subtitle: "Projects/Daily/2026/12/2026-12-30-Wednesday.md" },
+        { id: "", title: "vault", subtitle: "2026-12-30.md" },
+      ],
+    });
+
+    const rows = document.querySelectorAll<HTMLButtonElement>(".choice-modal .qs-item");
+    expect(rows.length).toBe(2);
+    rows[0].click();
+
+    await expect(promise).resolves.toBe("Projects");
+  });
+});
