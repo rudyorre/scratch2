@@ -247,6 +247,17 @@ button {
   margin-bottom: 20px;
 }
 
+.auth-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-logo {
+  margin-bottom: 12px;
+}
+
 .auth-brand h1 {
   margin: 0;
   font-size: 19px;

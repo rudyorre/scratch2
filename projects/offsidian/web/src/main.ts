@@ -9,7 +9,7 @@ import {
   scopeTreeToVault,
 } from "./daily";
 import { NoteEditor, resolveInitialVimMode } from "./editor";
-import { icons } from "./icons";
+import { brandLogoSvg, icons } from "./icons";
 import { SaveStatusController, type SaveStatusView } from "./saveStatus";
 import {
   escapeHtml,
@@ -1016,6 +1016,10 @@ class VaultApp {
     const box = document.createElement("div");
     box.className = "welcome-box";
 
+    const logo = document.createElement("div");
+    logo.className = "welcome-logo";
+    logo.innerHTML = brandLogoSvg(48);
+
     const h1 = document.createElement("h1");
     h1.textContent = this.config.vaultName || "offsidian";
 
@@ -1045,7 +1049,7 @@ class VaultApp {
     newBtn.addEventListener("click", () => void this.promptNewNote());
 
     actions.append(qsBtn, dailyBtn, newBtn);
-    box.append(h1, sub, actions);
+    box.append(logo, h1, sub, actions);
     this.welcomeViewEl.appendChild(box);
     this.syncSurfaceVisibility();
   }

@@ -1,4 +1,5 @@
 import { ApiError, api } from "../api";
+import { brandLogoSvg } from "../icons";
 import type { AuthStatus } from "../types";
 
 export interface AuthViewOptions {
@@ -20,12 +21,7 @@ export function renderAuthView(root: HTMLElement, opts: AuthViewOptions): void {
   const brand = document.createElement("div");
   brand.className = "auth-brand";
   brand.innerHTML = `
-    <div class="auth-logo" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-        <rect width="32" height="32" rx="8" fill="var(--bg-sidebar)" stroke="var(--border)" stroke-width="1.5"/>
-        <path d="M9 9l7 15 7-15" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
+    <div class="auth-logo" aria-hidden="true">${brandLogoSvg(36)}</div>
     <div>
       <h1>offsidian</h1>
       <p class="auth-subtitle">Sign in to access your Obsidian vault</p>
