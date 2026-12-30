@@ -37,3 +37,42 @@ export const icons = {
   calendar: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
 };
+
+export function brandLogoSvg(size = 34): string {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="off-um" x1="56" y1="10" x2="112" y2="96" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFA6FF"/>
+        <stop offset="45%" stop-color="#D946EF"/>
+        <stop offset="100%" stop-color="#6D28D9"/>
+      </linearGradient>
+      <linearGradient id="off-uh" x1="56" y1="10" x2="96" y2="54" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFF0FF"/>
+        <stop offset="100%" stop-color="#E879F9"/>
+      </linearGradient>
+      <linearGradient id="off-us" x1="94" y1="24" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#A855F7"/>
+        <stop offset="100%" stop-color="#4C1D95"/>
+      </linearGradient>
+      <linearGradient id="off-lm" x1="16" y1="36" x2="72" y2="118" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#A855F7"/>
+        <stop offset="55%" stop-color="#5B21B6"/>
+        <stop offset="100%" stop-color="#2E1065"/>
+      </linearGradient>
+      <linearGradient id="off-ll" x1="16" y1="42" x2="54" y2="96" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#D8B4FE"/>
+        <stop offset="100%" stop-color="#6D28D9"/>
+      </linearGradient>
+    </defs>
+    <path d="M18 64L46 28L66 56L46 116L18 90Z" fill="url(#off-lm)"/>
+    <path d="M18 64L46 28L46 72L18 90Z" fill="url(#off-ll)"/>
+    <path d="M46 72L66 56L46 116Z" fill="#3B0764" fill-opacity="0.62"/>
+    <path d="M18 90L46 72L46 116Z" fill="#581C87" fill-opacity="0.72"/>
+    <path d="M62 12L102 28L112 68L82 104L56 72Z" fill="url(#off-um)"/>
+    <path d="M62 12L102 28L80 56L56 72Z" fill="url(#off-uh)"/>
+    <path d="M102 28L112 68L80 56Z" fill="url(#off-us)"/>
+    <path d="M80 56L112 68L82 104Z" fill="#581C87" fill-opacity="0.68"/>
+    <path d="M62 12L80 56L112 68" stroke="#FFF0FF" stroke-width="1.5" stroke-opacity="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M46 28L46 72L46 116" stroke="#E9D5FF" stroke-width="1.2" stroke-opacity="0.45"/>
+  </svg>`;
+}
