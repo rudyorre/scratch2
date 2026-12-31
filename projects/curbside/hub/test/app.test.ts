@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import sharp from 'sharp';
 import { checkCraigslistGuardrail, buildFullDescription, buildEbaySoldCompsUrl, formatDollars } from '../../shared/types.ts';
-import { LoginRateLimiter } from '../src/auth.ts';
+import { LoginRateLimiter, type CloudflareJwk } from '../src/auth.ts';
 import { createApp } from '../src/app.ts';
 
 function extractCookie(res: Response): string {
@@ -46,7 +47,12 @@ describe('Curbside Hub API', () => {
     assert.equal(robots.headers.get('x-robots-tag'), 'noindex, nofollow');
 
     const status = await app.request('/api/auth/status');
-    assert.deepEqual(await status.json(), { needsSetup: true, authenticated: false, username: null });
+    assert.deepEqual(await status.json(), {
+      needsSetup: true,
+      authenticated: false,
+      username: null,
+      authProvider: 'local',
+    });
 
     const blocked = await app.request('/api/items');
     assert.equal(blocked.status, 401);
@@ -312,5 +318,116 @@ describe('Curbside Hub API', () => {
     assert.equal(guard.recent12hCount, 3);
     assert.equal(guard.itemPostedWithin48h, true);
     assert.equal(guard.warnings.length, 2);
+  });
+});
+
+function signRs256Jwt(
+  privateKey: crypto.KeyObject,
+  header: Record<string, unknown>,
+  payload: Record<string, unknown>,
+): string {
+  const h = Buffer.from(JSON.stringify(header)).toString('base64url');
+  const p = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.sign('RSA-SHA256', Buffer.from(`${h}.${p}`), privateKey).toString('base64url');
+  return `${h}.${p}.${sig}`;
+}
+
+describe('Cloudflare Access JWT verification', () => {
+  it('verifies RS256 Cf-Access-Jwt-Assertion, auto-provisions user, and fails closed on invalid JWTs', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'curbside-cf-test-'));
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const otherKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const jwk = { ...(publicKey.export({ format: 'jwk' }) as CloudflareJwk), kid: 'test-kid-1' };
+    const aud = 'test-aud-12345';
+    const teamDomain = 'rudbase.cloudflareaccess.com';
+
+    const { app: cfApp, db: cfDb } = createApp({
+      dbPath: path.join(tmp, 'cf.db'),
+      uploadsDir: path.join(tmp, 'uploads'),
+      secureCookie: true,
+      cloudflareAccess: { teamDomain, aud, fetchJwks: async () => [jwk] },
+    });
+
+    try {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const validJwt = signRs256Jwt(
+        privateKey,
+        { alg: 'RS256', kid: 'test-kid-1', typ: 'JWT' },
+        { iss: `https://${teamDomain}`, aud: [aud], exp: nowSec + 600, email: 'rudyorre@gmail.com' },
+      );
+
+      // Unauthenticated request fails closed and skips local first-run setup.
+      const unauthStatus = await cfApp.request('/api/auth/status');
+      assert.deepEqual(await unauthStatus.json(), {
+        needsSetup: false,
+        authenticated: false,
+        username: null,
+        authProvider: 'cloudflare',
+      });
+      assert.equal((await cfApp.request('/api/bootstrap')).status, 401);
+
+      // Valid Cloudflare Access JWT authenticates and auto-provisions user.
+      const authedStatus = await cfApp.request('/api/auth/status', {
+        headers: { 'Cf-Access-Jwt-Assertion': validJwt },
+      });
+      assert.deepEqual(await authedStatus.json(), {
+        needsSetup: false,
+        authenticated: true,
+        username: 'rudyorre@gmail.com',
+        authProvider: 'cloudflare',
+      });
+
+      const bootRes = await cfApp.request('/api/bootstrap', {
+        headers: { 'Cf-Access-Jwt-Assertion': validJwt },
+      });
+      assert.equal(bootRes.status, 200);
+      assert.equal(((await bootRes.json()) as { username: string }).username, 'rudyorre@gmail.com');
+
+      // CF_Authorization cookie fallback works too.
+      const cookieBoot = await cfApp.request('/api/bootstrap', {
+        headers: { Cookie: `CF_Authorization=${validJwt}` },
+      });
+      assert.equal(cookieBoot.status, 200);
+
+      // Auto-provisioned external user cannot log in with a password.
+      const pwLogin = await cfApp.request('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'rudyorre@gmail.com', password: 'external:cloudflare-access' }),
+      });
+      assert.equal(pwLogin.status, 401);
+
+      // Wrong signature, wrong aud, wrong iss, and expired JWT all fail closed.
+      const badSig = signRs256Jwt(
+        otherKey.privateKey,
+        { alg: 'RS256', kid: 'test-kid-1' },
+        { iss: `https://${teamDomain}`, aud: [aud], exp: nowSec + 600, email: 'rudyorre@gmail.com' },
+      );
+      const wrongAud = signRs256Jwt(
+        privateKey,
+        { alg: 'RS256', kid: 'test-kid-1' },
+        { iss: `https://${teamDomain}`, aud: ['wrong-aud'], exp: nowSec + 600, email: 'rudyorre@gmail.com' },
+      );
+      const wrongIss = signRs256Jwt(
+        privateKey,
+        { alg: 'RS256', kid: 'test-kid-1' },
+        { iss: 'https://evil.cloudflareaccess.com', aud: [aud], exp: nowSec + 600, email: 'rudyorre@gmail.com' },
+      );
+      const expired = signRs256Jwt(
+        privateKey,
+        { alg: 'RS256', kid: 'test-kid-1' },
+        { iss: `https://${teamDomain}`, aud: [aud], exp: nowSec - 120, email: 'rudyorre@gmail.com' },
+      );
+
+      for (const badJwt of [badSig, wrongAud, wrongIss, expired, 'not-a-jwt']) {
+        const res = await cfApp.request('/api/bootstrap', {
+          headers: { 'Cf-Access-Jwt-Assertion': badJwt },
+        });
+        assert.equal(res.status, 401);
+      }
+    } finally {
+      cfDb.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

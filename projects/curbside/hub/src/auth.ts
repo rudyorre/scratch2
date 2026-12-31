@@ -2,8 +2,136 @@ import crypto from 'node:crypto';
 import type { Context } from 'hono';
 
 export const SESSION_COOKIE_NAME = 'curbside_session';
+export const CF_ACCESS_COOKIE_NAME = 'CF_Authorization';
 export const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 export const MAGIC_LINK_TTL_MS = 10 * 60 * 1000;
+
+export interface CloudflareJwk extends crypto.JsonWebKey {
+  kid?: string;
+}
+
+export interface CloudflareAccessConfig {
+  teamDomain: string;
+  aud: string;
+  fetchJwks?: () => Promise<CloudflareJwk[]>;
+}
+
+function normalizeTeamDomain(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function decodeBase64UrlJson<T>(segment: string): T | null {
+  try {
+    return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+export class CloudflareAccessVerifier {
+  readonly teamDomain: string;
+  readonly issuer: string;
+  readonly aud: string;
+  private readonly fetchJwksFn: () => Promise<CloudflareJwk[]>;
+  private cachedKeys = new Map<string, crypto.KeyObject>();
+  private cacheExpiresAt = 0;
+  private lastFetchAt = 0;
+
+  constructor(config: CloudflareAccessConfig) {
+    this.teamDomain = normalizeTeamDomain(config.teamDomain);
+    if (!this.teamDomain) throw new Error('Cloudflare Access teamDomain cannot be empty.');
+    this.aud = config.aud.trim();
+    if (!this.aud) throw new Error('Cloudflare Access aud cannot be empty.');
+    this.issuer = `https://${this.teamDomain}`;
+    this.fetchJwksFn =
+      config.fetchJwks ??
+      (async () => {
+        const res = await fetch(`${this.issuer}/cdn-cgi/access/certs`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(`Failed to fetch Cloudflare Access certs (${res.status})`);
+        const body = (await res.json()) as { keys?: CloudflareJwk[] };
+        return Array.isArray(body.keys) ? body.keys : [];
+      });
+  }
+
+  private async getPublicKey(kid: string, nowMs: number): Promise<crypto.KeyObject | null> {
+    if (nowMs < this.cacheExpiresAt && this.cachedKeys.has(kid)) {
+      return this.cachedKeys.get(kid) ?? null;
+    }
+    // Avoid hammering certs endpoint on repeated forged unknown kids.
+    if (this.cachedKeys.size > 0 && nowMs < this.cacheExpiresAt && nowMs - this.lastFetchAt < 30_000) {
+      return null;
+    }
+    try {
+      this.lastFetchAt = nowMs;
+      const jwks = await this.fetchJwksFn();
+      const next = new Map<string, crypto.KeyObject>();
+      for (const jwk of jwks) {
+        if (!jwk.kid) continue;
+        try {
+          next.set(jwk.kid, crypto.createPublicKey({ key: jwk, format: 'jwk' }));
+        } catch {
+          // Skip malformed key entries.
+        }
+      }
+      if (next.size > 0) {
+        this.cachedKeys = next;
+        this.cacheExpiresAt = nowMs + 15 * 60 * 1000;
+      }
+      return this.cachedKeys.get(kid) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  async verify(jwt: string, nowMs = Date.now()): Promise<{ email: string } | null> {
+    const parts = jwt.trim().split('.');
+    if (parts.length !== 3) return null;
+    const [headerB64, payloadB64, sigB64] = parts;
+    if (!headerB64 || !payloadB64 || !sigB64) return null;
+
+    const header = decodeBase64UrlJson<{ alg?: unknown; kid?: unknown }>(headerB64);
+    const payload = decodeBase64UrlJson<{
+      iss?: unknown;
+      aud?: unknown;
+      exp?: unknown;
+      nbf?: unknown;
+      email?: unknown;
+    }>(payloadB64);
+    if (!header || !payload) return null;
+
+    if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) return null;
+    if (payload.iss !== this.issuer) return null;
+
+    const audList = Array.isArray(payload.aud)
+      ? payload.aud
+      : typeof payload.aud === 'string'
+        ? [payload.aud]
+        : [];
+    if (!audList.includes(this.aud)) return null;
+
+    const nowSec = Math.floor(nowMs / 1000);
+    if (typeof payload.exp !== 'number' || payload.exp <= nowSec - 30) return null;
+    if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || payload.nbf > nowSec + 60)) {
+      return null;
+    }
+    if (typeof payload.email !== 'string' || !payload.email.includes('@')) return null;
+
+    const key = await this.getPublicKey(header.kid, nowMs);
+    if (!key) return null;
+
+    const signature = Buffer.from(sigB64, 'base64url');
+    const verified = crypto.verify('RSA-SHA256', Buffer.from(`${headerB64}.${payloadB64}`), key, signature);
+    if (!verified) return null;
+
+    return { email: payload.email.trim().toLowerCase() };
+  }
+}
 
 export function randomToken(bytes = 32): string {
   return crypto.randomBytes(bytes).toString('hex');

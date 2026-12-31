@@ -11,6 +11,7 @@ export interface AuthStatus {
   needsSetup: boolean;
   authenticated: boolean;
   username: string | null;
+  authProvider?: 'local' | 'cloudflare' | 'token';
 }
 
 export interface BootstrapPayload {

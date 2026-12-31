@@ -19,6 +19,12 @@ const secureCookie =
       ? false
       : undefined;
 
+const cfTeamDomain = process.env.CURBSIDE_CF_TEAM_DOMAIN?.trim();
+const cfAud = process.env.CURBSIDE_CF_AUD?.trim();
+if (Boolean(cfTeamDomain) !== Boolean(cfAud)) {
+  throw new Error('Set both CURBSIDE_CF_TEAM_DOMAIN and CURBSIDE_CF_AUD together.');
+}
+
 const { app, db } = createApp({
   dbPath: path.join(dataDir, 'curbside.db'),
   uploadsDir: path.join(dataDir, 'uploads'),
@@ -26,6 +32,7 @@ const { app, db } = createApp({
   secureCookie,
   adminUser: process.env.CURBSIDE_ADMIN_USER,
   adminPass: process.env.CURBSIDE_ADMIN_PASS,
+  cloudflareAccess: cfTeamDomain && cfAud ? { teamDomain: cfTeamDomain, aud: cfAud } : undefined,
 });
 
 const server = serve({ fetch: app.fetch, port, hostname: host }, (info) => {

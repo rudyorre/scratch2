@@ -7,6 +7,8 @@ import {
   type Platform,
 } from '../../shared/types.ts';
 import {
+  CF_ACCESS_COOKIE_NAME,
+  CloudflareAccessVerifier,
   LoginRateLimiter,
   SESSION_COOKIE_NAME,
   buildSessionCookie,
@@ -14,6 +16,7 @@ import {
   getClientIp,
   isHttpsRequest,
   parseCookies,
+  type CloudflareAccessConfig,
 } from './auth.ts';
 import { CurbsideDb } from './db.ts';
 import { processAndSavePhoto, safePhotoPath } from './images.ts';
@@ -25,10 +28,11 @@ export interface CreateAppOptions {
   secureCookie?: boolean;
   adminUser?: string;
   adminPass?: string;
+  cloudflareAccess?: CloudflareAccessConfig;
   rateLimiter?: LoginRateLimiter;
 }
 
-type AuthUser = { id: string; username: string };
+type AuthUser = { id: string; username: string; provider: 'local' | 'cloudflare' | 'token' };
 
 const MIME_BY_EXT: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -50,6 +54,9 @@ function isPlatform(value: string): value is Platform {
 export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideDb } {
   const db = new CurbsideDb(options.dbPath);
   const rateLimiter = options.rateLimiter ?? new LoginRateLimiter();
+  const cfVerifier = options.cloudflareAccess
+    ? new CloudflareAccessVerifier(options.cloudflareAccess)
+    : null;
 
   if (!db.hasAnyUser() && options.adminUser && options.adminPass) {
     db.createUser(options.adminUser, options.adminPass);
@@ -67,24 +74,41 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   app.get('/robots.txt', (c) => c.text('User-agent: *\nDisallow: /\n'));
   app.get('/api/health', (c) => c.json({ ok: true }));
 
-  const resolveAuth = (c: Context): AuthUser | null => {
+  const resolveAuth = async (c: Context): Promise<AuthUser | null> => {
     const authHeader = c.req.header('authorization');
     if (authHeader?.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
-      if (token) return db.validateApiToken(token);
+      if (token) {
+        const user = db.validateApiToken(token);
+        if (user) return { ...user, provider: 'token' };
+      }
     }
     const cookies = parseCookies(c.req.header('cookie'));
+    if (cfVerifier) {
+      const jwt = c.req.header('cf-access-jwt-assertion') ?? cookies[CF_ACCESS_COOKIE_NAME];
+      if (jwt) {
+        const verified = await cfVerifier.verify(jwt);
+        if (verified) {
+          const user = db.ensureExternalUser(verified.email);
+          return { ...user, provider: 'cloudflare' };
+        }
+      }
+    }
     const sessionToken = cookies[SESSION_COOKIE_NAME];
-    if (sessionToken) return db.validateSession(sessionToken);
+    if (sessionToken) {
+      const user = db.validateSession(sessionToken);
+      if (user) return { ...user, provider: 'local' };
+    }
     return null;
   };
 
-  app.get('/api/auth/status', (c) => {
-    const user = resolveAuth(c);
+  app.get('/api/auth/status', async (c) => {
+    const user = await resolveAuth(c);
     return c.json({
-      needsSetup: !db.hasAnyUser(),
+      needsSetup: !cfVerifier && !db.hasAnyUser(),
       authenticated: Boolean(user),
       username: user?.username ?? null,
+      authProvider: user?.provider ?? (cfVerifier ? 'cloudflare' : 'local'),
     });
   });
 
@@ -142,14 +166,14 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.redirect(safeNext, 302);
   });
 
-  const requireAuth = (c: Context): AuthUser | Response => {
-    const user = resolveAuth(c);
+  const requireAuth = async (c: Context): Promise<AuthUser | Response> => {
+    const user = await resolveAuth(c);
     if (!user) return c.json({ error: 'Please sign in first.' }, 401);
     return user;
   };
 
   app.post('/api/auth/magic-link', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as { nextPath?: string };
     const { token, expiresAt } = db.createMagicLink(user.id);
@@ -160,29 +184,29 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ path: `/api/auth/magic/${token}${nextQuery}`, expiresAt });
   });
 
-  app.get('/api/auth/tokens', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/auth/tokens', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     return c.json({ tokens: db.listApiTokens(user.id) });
   });
 
   app.post('/api/auth/tokens', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as { label?: string };
     const created = db.createApiToken(user.id, body.label ?? 'Windows Chrome Extension');
     return c.json(created, 201);
   });
 
-  app.delete('/api/auth/tokens/:id', (c) => {
-    const user = requireAuth(c);
+  app.delete('/api/auth/tokens/:id', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const ok = db.revokeApiToken(user.id, c.req.param('id'));
     return ok ? c.json({ ok: true }) : c.json({ error: 'Token not found.' }, 404);
   });
 
-  app.get('/api/bootstrap', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/bootstrap', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     return c.json({
       username: user.username,
@@ -192,22 +216,22 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     });
   });
 
-  app.get('/api/items', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/items', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     return c.json({ items: db.listItems(), scoreboard: db.getScoreboard() });
   });
 
   app.post('/api/items', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as Parameters<CurbsideDb['createItem']>[0];
     const item = db.createItem(body);
     return c.json({ item, scoreboard: db.getScoreboard() }, 201);
   });
 
-  app.get('/api/items/:id', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/items/:id', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const item = db.getItem(c.req.param('id'));
     if (!item) return c.json({ error: 'Item not found.' }, 404);
@@ -215,7 +239,7 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   });
 
   app.patch('/api/items/:id', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as Parameters<CurbsideDb['updateItem']>[1];
     const item = db.updateItem(c.req.param('id'), body);
@@ -223,8 +247,8 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.delete('/api/items/:id', (c) => {
-    const user = requireAuth(c);
+  app.delete('/api/items/:id', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const res = db.deleteItem(c.req.param('id'));
     if (!res.deleted) return c.json({ error: 'Item not found.' }, 404);
@@ -239,7 +263,7 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   });
 
   app.post('/api/items/:id/photos', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const itemId = c.req.param('id');
     if (!db.getItem(itemId)) return c.json({ error: 'Item not found.' }, 404);
@@ -271,8 +295,8 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ photos: saved, item: db.getItem(itemId) }, 201);
   });
 
-  app.get('/api/photos/:id', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/photos/:id', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const photo = db.getPhotoRecord(c.req.param('id'));
     if (!photo) return c.json({ error: 'Photo not found.' }, 404);
@@ -292,8 +316,8 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     }
   });
 
-  app.delete('/api/photos/:id', (c) => {
-    const user = requireAuth(c);
+  app.delete('/api/photos/:id', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const res = db.deletePhoto(c.req.param('id'));
     if (!res.deleted) return c.json({ error: 'Photo not found.' }, 404);
@@ -308,7 +332,7 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   });
 
   app.post('/api/items/:id/sold', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as {
       soldPriceCents?: number;
@@ -320,16 +344,16 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.post('/api/items/:id/undo-sold', (c) => {
-    const user = requireAuth(c);
+  app.post('/api/items/:id/undo-sold', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const item = db.undoItemSold(c.req.param('id'));
     if (!item) return c.json({ error: 'Item not found.' }, 404);
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.post('/api/items/:id/donated', (c) => {
-    const user = requireAuth(c);
+  app.post('/api/items/:id/donated', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const item = db.markItemDonated(c.req.param('id'));
     if (!item) return c.json({ error: 'Item not found.' }, 404);
@@ -337,7 +361,7 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   });
 
   app.post('/api/items/:id/drop-price', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as { amountCents?: number };
     const item = db.dropItemPrice(c.req.param('id'), body.amountCents);
@@ -345,8 +369,8 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.post('/api/items/:id/make-free', (c) => {
-    const user = requireAuth(c);
+  app.post('/api/items/:id/make-free', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const item = db.updateItem(c.req.param('id'), { priceCents: 0, isFree: true });
     if (!item) return c.json({ error: 'Item not found.' }, 404);
@@ -354,7 +378,7 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
   });
 
   app.post('/api/items/:id/listings/:platform', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const platform = c.req.param('platform');
     if (!isPlatform(platform)) return c.json({ error: 'Unsupported platform.' }, 400);
@@ -368,8 +392,8 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.post('/api/items/:id/listings/:platform/close', (c) => {
-    const user = requireAuth(c);
+  app.post('/api/items/:id/listings/:platform/close', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const platform = c.req.param('platform');
     if (!isPlatform(platform)) return c.json({ error: 'Unsupported platform.' }, 400);
@@ -378,14 +402,14 @@ export function createApp(options: CreateAppOptions): { app: Hono; db: CurbsideD
     return c.json({ item, scoreboard: db.getScoreboard() });
   });
 
-  app.get('/api/settings', (c) => {
-    const user = requireAuth(c);
+  app.get('/api/settings', async (c) => {
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     return c.json({ settings: db.getSettings() });
   });
 
   app.patch('/api/settings', async (c) => {
-    const user = requireAuth(c);
+    const user = await requireAuth(c);
     if (user instanceof Response) return user;
     const body = (await c.req.json().catch(() => ({}))) as Partial<CurbsideSettings>;
     return c.json({ settings: db.updateSettings(body) });

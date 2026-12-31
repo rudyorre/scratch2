@@ -145,11 +145,16 @@ export function App() {
       {view === 'setup' && settings && (
         <SetupScreen
           settings={settings}
+          authProvider={auth.authProvider}
           onSaved={async () => {
             await refreshData();
             showToast('success', 'Settings saved.');
           }}
           onLogout={async () => {
+            if (auth.authProvider === 'cloudflare') {
+              window.location.href = '/cdn-cgi/access/logout';
+              return;
+            }
             await api.logout();
             setView('home');
             await checkAuth();
@@ -1343,10 +1348,12 @@ function TakedownModal({
 
 function SetupScreen({
   settings,
+  authProvider,
   onSaved,
   onLogout,
 }: {
   settings: CurbsideSettings;
+  authProvider?: 'local' | 'cloudflare' | 'token';
   onSaved: () => Promise<void>;
   onLogout: () => Promise<void>;
 }) {
@@ -1466,29 +1473,41 @@ function SetupScreen({
         </button>
       </div>
 
-      <div className="card">
-        <h2 style={{ marginTop: 0 }}>Pair Dad&apos;s iPhone (1-Tap QR Sign-In)</h2>
-        <p className="hint" style={{ marginTop: 0 }}>
-          Generates a single-use 10-minute link so he doesn&apos;t have to type his password on his iPhone. Scan it in Safari, then tap <strong>Share → Add to Home Screen</strong>.
-        </p>
-        <button className="btn" onClick={generateMagicQr}>
-          Generate iPhone Sign-In QR
-        </button>
-        {magicQr && magicUrl && (
-          <div className="qr-box">
-            <img src={magicQr} alt="One-time iPhone login QR" />
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <strong>Scan once within 10 minutes</strong>
-              <div className="hint">Link works one time and keeps Safari signed in for 90 days.</div>
+      {authProvider !== 'cloudflare' ? (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Pair Dad&apos;s iPhone (1-Tap QR Sign-In)</h2>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Generates a single-use 10-minute link so he doesn&apos;t have to type his password on his iPhone. Scan it in Safari, then tap <strong>Share → Add to Home Screen</strong>.
+          </p>
+          <button className="btn" onClick={generateMagicQr}>
+            Generate iPhone Sign-In QR
+          </button>
+          {magicQr && magicUrl && (
+            <div className="qr-box">
+              <img src={magicQr} alt="One-time iPhone login QR" />
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <strong>Scan once within 10 minutes</strong>
+                <div className="hint">Link works one time and keeps Safari signed in for 90 days.</div>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      ) : (
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Google Sign-In Active</h2>
+          <p className="hint" style={{ marginTop: 0, marginBottom: 0 }}>
+            Protected by Cloudflare Access. On iPhone, just open <strong>{window.location.origin}</strong> in Safari, tap Sign in with Google, and choose <strong>Share → Add to Home Screen</strong>.
+          </p>
+        </div>
+      )}
 
       <div className="card">
         <h2 style={{ marginTop: 0 }}>Connect Windows Chrome Extension</h2>
         <p className="hint" style={{ marginTop: 0 }}>
           Hub URL to paste into the Chrome Side Panel: <strong>{window.location.origin}</strong>
+          {authProvider === 'cloudflare'
+            ? ' (With Google Sign-In, the connection key is optional as long as you are signed in to Curbside in Chrome.)'
+            : ''}
         </p>
         <button className="btn btn-primary" onClick={generateExtToken}>
           Create Extension Connection Key

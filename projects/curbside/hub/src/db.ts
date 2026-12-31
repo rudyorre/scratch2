@@ -206,6 +206,21 @@ export class CurbsideDb {
     return { id, username: clean };
   }
 
+  ensureExternalUser(email: string): { id: string; username: string } {
+    const clean = email.trim().toLowerCase();
+    const existing = this.sqlite
+      .prepare('SELECT id, username FROM users WHERE username = ?')
+      .get(clean) as { id: string; username: string } | undefined;
+    if (existing) return existing;
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    // Prefix 'external:' is always rejected by verifyPassword() so password login stays disabled.
+    this.sqlite
+      .prepare('INSERT INTO users (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)')
+      .run(id, clean, 'external:cloudflare-access', now);
+    return { id, username: clean };
+  }
+
   authenticateUser(username: string, password: string): { id: string; username: string } | null {
     const clean = username.trim().toLowerCase();
     const row = this.sqlite

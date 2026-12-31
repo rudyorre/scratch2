@@ -22,13 +22,13 @@ const SESSION_KEY = 'curbside_active_session';
 async function getConfig(): Promise<ExtensionConfig | null> {
   const res = await chrome.storage.local.get(CONFIG_KEY);
   const cfg = res[CONFIG_KEY] as ExtensionConfig | undefined;
-  if (!cfg?.hubUrl || !cfg?.token) return null;
-  return { hubUrl: cfg.hubUrl.replace(/\/+$/, ''), token: cfg.token.trim() };
+  if (!cfg?.hubUrl) return null;
+  return { hubUrl: cfg.hubUrl.replace(/\/+$/, ''), token: (cfg.token ?? '').trim() };
 }
 
 async function saveConfig(cfg: ExtensionConfig): Promise<void> {
   await chrome.storage.local.set({
-    [CONFIG_KEY]: { hubUrl: cfg.hubUrl.replace(/\/+$/, ''), token: cfg.token.trim() },
+    [CONFIG_KEY]: { hubUrl: cfg.hubUrl.replace(/\/+$/, ''), token: (cfg.token ?? '').trim() },
   });
 }
 
@@ -45,16 +45,34 @@ async function setSession(session: ActiveSession): Promise<void> {
   }
 }
 
+function buildAuthHeaders(cfg: ExtensionConfig, extra?: HeadersInit): Headers {
+  const headers = new Headers(extra);
+  if (cfg.token) headers.set('Authorization', `Bearer ${cfg.token}`);
+  return headers;
+}
+
+function isCloudflareAccessGate(res: Response): boolean {
+  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+  if (res.url.includes('cloudflareaccess.com')) return true;
+  if (res.redirected && contentType.includes('text/html')) return true;
+  return false;
+}
+
 async function hubFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const cfg = await getConfig();
   if (!cfg) throw new Error('Connect Curbside to your Hub first.');
   const res = await fetch(`${cfg.hubUrl}${path}`, {
     ...init,
-    headers: {
-      Authorization: `Bearer ${cfg.token}`,
-      ...(init?.headers ?? {}),
-    },
+    credentials: 'include',
+    headers: buildAuthHeaders(cfg, init?.headers),
   });
+  if (isCloudflareAccessGate(res)) {
+    throw new Error(`Please open ${cfg.hubUrl} in Chrome and sign in with Google first, then click Refresh.`);
+  }
+  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    throw new Error(`Unexpected response from ${cfg.hubUrl} (HTTP ${res.status}). Sign in to Curbside in a tab first if protected by Google Sign-In.`);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error((data as { error?: string }).error ?? `Hub error (${res.status})`);
@@ -80,9 +98,10 @@ async function fetchPhotosForItem(item: ItemRecord): Promise<SerializedPhoto[]> 
   for (let i = 0; i < item.photos.length; i += 1) {
     const photo = item.photos[i];
     const res = await fetch(`${cfg.hubUrl}${photo.url}`, {
-      headers: { Authorization: `Bearer ${cfg.token}` },
+      credentials: 'include',
+      headers: buildAuthHeaders(cfg),
     });
-    if (!res.ok) continue;
+    if (!res.ok || isCloudflareAccessGate(res)) continue;
     const buf = await res.arrayBuffer();
     const dataUrl = await arrayBufferToDataUrl(buf, 'image/jpeg');
     results.push({ name: `photo-${i + 1}.jpg`, dataUrl });

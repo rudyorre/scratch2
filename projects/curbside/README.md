@@ -37,6 +37,8 @@ Open `http://127.0.0.1:8787` to create the initial login (or pass `CURBSIDE_ADMI
 | `CURBSIDE_SECURE_COOKIE` | auto (`https`) | Force `Secure` cookie flag (`1` or `0`) |
 | `CURBSIDE_ADMIN_USER` | *(optional)* | Seed initial username when DB has no users |
 | `CURBSIDE_ADMIN_PASS` | *(optional)* | Seed initial password (min 6 chars) when DB has no users |
+| `CURBSIDE_CF_TEAM_DOMAIN` | *(optional)* | Cloudflare Access team domain (e.g. `rudbase.cloudflareaccess.com`) for Google Sign-In JWT verification |
+| `CURBSIDE_CF_AUD` | *(optional)* | Cloudflare Access Application Audience (`AUD`) tag (must be set with `CURBSIDE_CF_TEAM_DOMAIN`) |
 
 ## Hosting on a Devbox (No Tailscale Required on Dad's Phone)
 

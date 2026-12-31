@@ -214,7 +214,7 @@ function SidePanelApp() {
         </div>
         <div className="card">
           <p className="muted" style={{ marginTop: 0 }}>
-            One-time setup: open <strong>Setup</strong> in your Curbside web app, create an Extension Connection Key, and paste both here.
+            One-time setup: enter your Curbside URL. If you use Google Sign-In, sign into Curbside in a tab first and leave the key blank (or paste a key from <strong>Setup</strong> for local hosting).
           </p>
           {error && <div className="card error">{error}</div>}
           <form onSubmit={handleSaveConfig}>
@@ -230,14 +230,13 @@ function SidePanelApp() {
               />
             </label>
             <label>
-              <strong>Extension Connection Key</strong>
+              <strong>Extension Connection Key (optional with Google Sign-In)</strong>
               <input
                 className="input"
                 type="password"
                 placeholder="cs_..."
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
-                required
               />
             </label>
             <button className="btn btn-primary" type="submit" disabled={busy}>
