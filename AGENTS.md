@@ -5,8 +5,8 @@ Guidance for agents working **in** this repo.
 ## Layout
 
 - `repos/<slug>/` — standalone repositories rolled up here with preserved commit history (lowercase directory names, e.g., `dashviz`, `twostepgps`, `stash`).
-- `snippets/<slug>/` — small experiments, API tests, and one-offs that were never standalone repos.
-- Keep the repo root lean: only repo-level docs and config belong at root.
+- `snippets/<slug>/` — experiments, tools, and incubating apps built directly in this repo (not imported from a standalone repo).
+- Keep the repo root lean: only repo-level docs and config belong at root. Never create new top-level directories (e.g., `projects/`) without asking.
 
 ## Rolling up a repo into `repos/<slug>/`
 
@@ -29,5 +29,6 @@ Guidance for agents working **in** this repo.
 
 ## Rules
 
-- This repo is public. Never commit secrets, tokens, or credentials.
+- This repo is public. Never commit secrets, tokens, credentials, employer-specific/private data (e.g., personal vault note names), or hardcoded local home paths in code, docs, or test fixtures.
+- Keep the primary checkout clean on `main` (unless a live local service runs directly from a branch checkout); start new work in a fresh git worktree off `origin/main`.
 - Don't edit source code inside archived `repos/` unless explicitly asked.
