@@ -1,0 +1,12 @@
+bin/
+/pingmy
+*.test
+coverage.out
+
+# Local secrets & Apple account state (never commit)
+secret
+*.secret
+account.json
+ani_libs.bin
+.env
+.env.*
