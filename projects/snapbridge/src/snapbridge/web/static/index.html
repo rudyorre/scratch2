@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SnapBridge — Snapchat Memories Migration Wizard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <div>
+        <h1>SnapBridge</h1>
+        <p class="subtitle">Local-first Snapchat Memories exporter &amp; adapter bridge</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="ffmpeg-pill" class="pill pill-muted">Checking FFmpeg…</span>
+      <button id="btn-history" class="btn btn-ghost" type="button">Recent Jobs</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="stepper" aria-label="Migration Steps">
+      <button class="step-tab active" data-step="1" type="button"><span>1</span> Get Export</button>
+      <button class="step-tab" data-step="2" type="button"><span>2</span> Load &amp; Inspect</button>
+      <button class="step-tab" data-step="3" type="button"><span>3</span> Destination</button>
+      <button class="step-tab" data-step="4" type="button"><span>4</span> Migrate</button>
+    </nav>
+
+    <!-- Recent Jobs Drawer -->
+    <section id="history-panel" class="card hidden">
+      <div class="card-head">
+        <h2>Recent Jobs (Resumable)</h2>
+        <button id="btn-close-history" class="btn btn-ghost" type="button">Close</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section id="step-1" class="card step-panel">
+      <div class="card-head">
+        <h2>Step 1 — Request Your Snapchat Export</h2>
+        <a class="btn btn-primary" href="https://accounts.snapchat.com/" target="_blank" rel="noreferrer">Open accounts.snapchat.com ↗</a>
+      </div>
+      <p class="lead">Everything runs <strong>100% locally</strong> on your machine. Your media never touches any third-party proxy server.</p>
+      <ol class="checklist">
+        <li>Log in at <strong>accounts.snapchat.com</strong> → <strong>Account Settings</strong> → <strong>My Data</strong>.</li>
+        <li>Toggle on <strong>Export your Memories</strong> <em>and</em> <strong>Export JSON Files</strong> (required for GPS coordinates and exact capture timestamps).</li>
+        <li>Submit the request and download all <code>mydata*.zip</code> parts promptly once emailed (links expire in ~3 days).</li>
+        <li><strong>Don't unzip!</strong> Dropping raw <code>.zip</code> files directly into SnapBridge preserves exact internal archive timestamps for 100% accurate GPS matching.</li>
+      </ol>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btn-to-step-2" type="button">I have my export →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step-2" class="card step-panel hidden">
+      <div class="card-head">
+        <h2>Step 2 — Load &amp; Inspect Export</h2>
+      </div>
+      <div class="two-col">
+        <div class="subcard">
+          <h3>Option A: Local Path (Fastest for multi-GB ZIPs)</h3>
+          <p class="muted">Enter one or more file/folder paths (one per line). Zero copying required.</p>
+          <textarea id="local-paths" rows="3" placeholder="/Users/you/Downloads/mydata.zip&#10;/Users/you/Downloads/mydata-2.zip"></textarea>
+          <button id="btn-scan-paths" class="btn btn-primary" type="button">Scan Paths</button>
+        </div>
+
+        <div class="subcard">
+          <h3>Option B: Drag &amp; Drop Files</h3>
+          <p class="muted">Drop <code>mydata*.zip</code>, <code>memories_history.html</code>, or <code>memories_history.json</code>.</p>
+          <label id="dropzone" class="dropzone" for="file-input">
+            <input id="file-input" type="file" multiple accept=".zip,.html,.json" />
+            <span id="dropzone-label">Drop export files here or click to browse</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="scan-error" class="alert alert-error hidden"></div>
+
+      <div id="scan-result" class="scan-result hidden">
+        <div class="stats-grid" id="scan-stats"></div>
+        <div id="scan-warnings" class="warnings-box"></div>
+
+        <div class="options-grid">
+          <label class="toggle">
+            <input type="checkbox" id="opt-overlays" checked />
+            <span><strong>Merge captions &amp; stickers</strong> (composite <code>-overlay</code> PNGs onto photos/videos)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="opt-tz" checked />
+            <span><strong>GPS local timezone</strong> (convert UTC capture dates to local capture time + EXIF offset)</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="opt-dedupe" checked />
+            <span><strong>Skip duplicates</strong> (SHA-256 content dedupe)</span>
+          </label>
+          <label class="field-inline">
+            <span>Media filter</span>
+            <select id="opt-filter">
+              <option value="all">All Photos &amp; Videos</option>
+              <option value="images">Photos Only</option>
+              <option value="videos">Videos Only</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-ghost" data-goto="1" type="button">← Back</button>
+          <button class="btn btn-primary" id="btn-to-step-3" type="button">Choose Destination →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step-3" class="card step-panel hidden">
+      <div class="card-head">
+        <h2>Step 3 — Choose Destination Adapter</h2>
+      </div>
+      <div id="adapter-cards" class="adapter-grid"></div>
+
+      <div id="adapter-config-box" class="subcard hidden">
+        <div class="card-head">
+          <h3 id="adapter-config-title">Configure Adapter</h3>
+          <span id="adapter-badge" class="pill pill-muted hidden"></span>
+        </div>
+
+        <details class="setup-guide" id="setup-guide">
+          <summary>Quick Setup Guide</summary>
+          <ol id="setup-steps"></ol>
+        </details>
+
+        <!-- Google Photos OAuth Helper -->
+        <div id="google-oauth-box" class="oauth-box hidden">
+          <div class="oauth-row">
+            <div>
+              <strong>Redirect URI (copy into Google Cloud Console):</strong>
+              <code id="google-redirect-uri"></code>
+            </div>
+            <button id="btn-copy-redirect" class="btn btn-ghost btn-sm" type="button">Copy URI</button>
+          </div>
+          <div class="oauth-row">
+            <label class="btn btn-ghost btn-sm file-btn">
+              Import client_secret_*.json
+              <input id="google-json-input" type="file" accept=".json" />
+            </label>
+            <div class="oauth-actions">
+              <button id="btn-google-connect" class="btn btn-primary" type="button">Connect Google Photos</button>
+              <button id="btn-google-disconnect" class="btn btn-ghost btn-sm hidden" type="button">Disconnect</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="adapter-fields" class="fields-grid"></div>
+
+        <div id="test-result" class="alert hidden"></div>
+
+        <div class="actions-row">
+          <button class="btn btn-ghost" data-goto="2" type="button">← Back</button>
+          <div class="right-actions">
+            <button id="btn-test-adapter" class="btn btn-ghost" type="button">Test Connection</button>
+            <button id="btn-start-migration" class="btn btn-primary" type="button">Start Migration →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section id="step-4" class="card step-panel hidden">
+      <div class="card-head">
+        <div>
+          <h2>Step 4 — Live Migration Progress</h2>
+          <p id="job-meta" class="muted"></p>
+        </div>
+        <span id="job-status-pill" class="pill">Ready</span>
+      </div>
+
+      <div id="job-banner" class="alert hidden"></div>
+
+      <div class="progress-group">
+        <div class="progress-label">
+          <span>Stage 1 — Local Processing (Overlays + EXIF/QuickTime + Dedupe)</span>
+          <strong id="proc-pct">0%</strong>
+        </div>
+        <div class="bar"><div id="proc-bar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="progress-group">
+        <div class="progress-label">
+          <span>Stage 2 — Destination Upload</span>
+          <strong id="up-pct">0%</strong>
+        </div>
+        <div class="bar"><div id="up-bar" class="bar-fill bar-accent"></div></div>
+      </div>
+
+      <div class="stats-grid" id="job-stats"></div>
+
+      <div class="actions-row">
+        <div class="left-actions">
+          <button id="btn-pause" class="btn btn-ghost" type="button">Pause</button>
+          <button id="btn-resume" class="btn btn-primary hidden" type="button">Resume</button>
+          <button id="btn-retry" class="btn btn-primary hidden" type="button">Retry Failed</button>
+        </div>
+        <button id="btn-new-run" class="btn btn-ghost" type="button">Start Another Export</button>
+      </div>
+
+      <div class="items-section">
+        <div class="card-head">
+          <h3>Item Log</h3>
+          <div class="filter-pills">
+            <button class="btn btn-ghost btn-sm item-filter active" data-filter="" type="button">All</button>
+            <button class="btn btn-ghost btn-sm item-filter" data-filter="failed" type="button">Failed</button>
+            <button class="btn btn-ghost btn-sm item-filter" data-filter="done" type="button">Uploaded</button>
+            <button class="btn btn-ghost btn-sm item-filter" data-filter="skipped" type="button">Skipped</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Type</th>
+                <th>Captured (UTC)</th>
+                <th>Process</th>
+                <th>Upload</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
