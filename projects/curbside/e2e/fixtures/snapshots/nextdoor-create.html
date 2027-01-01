@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Nextdoor — For Sale &amp; Free Create (Sanitized Snapshot)</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f4f6f4; color: #1d2420; }
+    main { max-width: 560px; background: #fff; padding: 20px; border-radius: 10px; }
+    .group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; margin-bottom: 4px; }
+    input[type="text"], textarea, select { width: 100%; padding: 8px 10px; box-sizing: border-box; border: 1px solid #c7d0ca; border-radius: 6px; }
+    input[type="text"], select { height: 40px; }
+    textarea { min-height: 100px; }
+    button { padding: 10px 18px; border: 0; border-radius: 999px; background: #007a3d; color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main role="dialog" aria-label="Create a listing">
+    <h1>Sell or give away an item</h1>
+    <form aria-label="For Sale and Free form">
+      <div class="group">
+        <label for="nd-snap-photos">Photos</label>
+        <input id="nd-snap-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-testid="fsf-photo-input" />
+      </div>
+
+      <div class="group">
+        <label for="nd-snap-title">Title</label>
+        <input id="nd-snap-title" type="text" name="title" aria-label="Title" placeholder="What are you selling?" data-testid="fsf-title-input" />
+      </div>
+
+      <div class="group">
+        <label for="nd-snap-price">Price</label>
+        <input id="nd-snap-price" type="text" name="price" aria-label="Price" placeholder="$" data-testid="fsf-price-input" />
+      </div>
+
+      <div class="group">
+        <label for="nd-snap-category">Category</label>
+        <select id="nd-snap-category" name="category" aria-label="Category">
+          <option value="">Choose a category</option>
+          <option value="tools">Tools</option>
+          <option value="furniture">Furniture</option>
+        </select>
+      </div>
+
+      <div class="group">
+        <label for="nd-snap-desc">Description</label>
+        <textarea id="nd-snap-desc" name="description" aria-label="Description" placeholder="Describe your item" data-testid="fsf-description-input"></textarea>
+      </div>
+
+      <button type="submit" data-testid="fsf-post-button">Post</button>
+    </form>
+  </main>
+</body>
+</html>

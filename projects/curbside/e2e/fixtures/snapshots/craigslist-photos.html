@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>craigslist — add images (Sanitized Snapshot)</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #fff; color: #222; }
+    main { max-width: 640px; }
+    .uploader { border: 2px dashed #999; padding: 20px; margin-bottom: 16px; }
+    button { padding: 10px 18px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Add Images</h1>
+    <form id="plupload" class="add-images" method="post">
+      <div class="uploader">
+        <label for="cl-snap-file">Choose images to upload</label>
+        <input id="cl-snap-file" type="file" name="file" accept="image/*" multiple />
+      </div>
+      <button type="submit" class="done bigbutton">done with images</button>
+    </form>
+  </main>
+</body>
+</html>

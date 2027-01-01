@@ -2,6 +2,7 @@
 This repository is a dumping ground for my personal coding experiments, snippets, and archived projects.
 
 ## Layout
+- [`projects/`](projects/) — larger incubating projects that may graduate into standalone repositories
 - [`repos/`](repos/) — standalone repositories rolled up here with their commit history preserved
 - [`snippets/`](snippets/) — small experiments and one-off code snippets
 

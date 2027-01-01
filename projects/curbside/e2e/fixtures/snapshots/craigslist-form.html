@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>craigslist — create posting form (Sanitized Snapshot)</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #fff; color: #222; }
+    form { max-width: 680px; }
+    .row { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #999; }
+    input[type="text"] { height: 36px; }
+    textarea { min-height: 140px; }
+    button { padding: 10px 18px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>for sale by owner</h1>
+    <form id="postingForm" class="posting" method="post">
+      <div class="row">
+        <label for="PostingTitle">posting title</label>
+        <input id="PostingTitle" name="PostingTitle" type="text" maxlength="70" />
+      </div>
+
+      <div class="row">
+        <label for="price">price</label>
+        <input id="price" name="price" type="text" />
+      </div>
+
+      <div class="row">
+        <label for="postal">postal code</label>
+        <input id="postal" name="postal" type="text" placeholder="ZIP" />
+      </div>
+
+      <div class="row">
+        <label for="PostingBody">description</label>
+        <textarea id="PostingBody" name="PostingBody" rows="10"></textarea>
+      </div>
+
+      <button type="submit" name="go" value="Continue">continue</button>
+    </form>
+  </main>
+</body>
+</html>
